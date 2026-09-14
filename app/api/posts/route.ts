@@ -1,0 +1,43 @@
+import { NextRequest } from "next/server";
+import { getSessionUser, unauthorized } from "@/features/auth/session";
+import { query } from "@/server/db";
+import { createPostSchema } from "@/server/validation/post";
+
+export async function POST(req: NextRequest) {
+  const user = await getSessionUser(req);
+  if (!user) return unauthorized();
+
+  const parsed = createPostSchema.safeParse(
+    await req.json().catch(() => null),
+  );
+  if (!parsed.success) {
+    return Response.json(
+      { error: "VALIDATION", details: parsed.error.flatten() },
+      { status: 400 },
+    );
+  }
+
+  const { title, body, category, showAgeBand } = parsed.data;
+  const cat = await query<{ id: string }>(
+    "SELECT id FROM categories WHERE slug = $1 AND status = 'ACTIVE'",
+    [category],
+  );
+  const categoryId = cat.rows[0]?.id;
+  if (!categoryId) {
+    return Response.json(
+      { error: "INVALID_CATEGORY", message: "유효하지 않은 카테고리" },
+      { status: 400 },
+    );
+  }
+
+  const inserted = await query<{ id: string }>(
+    `INSERT INTO posts(author_user_id, category_id, title, body, show_age_band)
+     VALUES ($1,$2,$3,$4,$5) RETURNING id`,
+    [user.userId, categoryId, title, body, showAgeBand],
+  );
+  const postId = inserted.rows[0].id;
+  return Response.json(
+    { postId, redirectTo: `/posts/${postId}` },
+    { status: 201 },
+  );
+}
