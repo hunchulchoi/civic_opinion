@@ -56,6 +56,13 @@ export async function getSessionUser(req: NextRequest): Promise<AuthUser | null>
   return getUserBySessionToken(token);
 }
 
+export async function getSessionUserFromCookies(): Promise<AuthUser | null> {
+  const { cookies } = await import("next/headers");
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  return getUserBySessionToken(token);
+}
+
 export async function revokeSession(token: string): Promise<void> {
   await query("UPDATE sessions SET revoked_at = now() WHERE token_hash = $1", [
     hashToken(token),
