@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 
 vi.mock("@/features/auth/completeLogin", () => ({
-  completeLogin: vi.fn(async () => ({})),
+  completeLogin: vi.fn(async () => ({
+    session: { token: "sess-token-1", expiresAt: new Date(Date.now() + 60000) },
+  })),
 }));
 
 import { completeLogin } from "@/features/auth/completeLogin";
@@ -141,6 +143,9 @@ describe("GET /api/auth/kakao/callback", () => {
     const loc = new URL(res.headers.get("location")!);
     expect(loc.pathname).toBe("/posts/9");
     expect(loc.searchParams.get("auth")).toBeNull();
+    const sessionCookie = res.cookies.get("co_session");
+    expect(sessionCookie?.value).toBe("sess-token-1");
+    expect(sessionCookie?.httpOnly).toBe(true);
   });
 
   it("토큰 교환 실패 시 오류 복귀한다", async () => {

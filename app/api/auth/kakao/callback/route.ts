@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { appBaseUrl } from "@/server/config";
 import { exchangeCodeForToken, fetchKakaoProfile } from "@/features/auth/kakao";
 import { completeLogin } from "@/features/auth/completeLogin";
+import { setSessionCookie } from "@/features/auth/session";
 import {
   STATE_COOKIE,
   RETURN_COOKIE,
@@ -42,7 +43,9 @@ export async function GET(req: NextRequest) {
     const profile = await fetchKakaoProfile(token.access_token);
     const result = await completeLogin(profile, { requestId: randomUUID() });
     const target = result.redirectTo ?? returnTo;
-    return redirectWith(NextResponse.redirect(new URL(target, appBaseUrl()), 307));
+    const res = NextResponse.redirect(new URL(target, appBaseUrl()), 307);
+    setSessionCookie(res, result.session);
+    return redirectWith(res);
   } catch {
     return fail("error");
   }
