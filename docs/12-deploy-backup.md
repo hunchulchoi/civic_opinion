@@ -25,5 +25,3 @@
 - 요청 제한: VOTE_RATE_LIMIT(30/분), POST_RATE_LIMIT(10/분) — 인메모리 슬라이딩 윈도.
 - 구조화 로그: server/log.ts JSON 라인(rate_limited, vote_conflict 등).
 - 상태 확인: /api/health.
-EOF
-chmod +x scripts/backup.sh scripts/restore.sh && cat package.json | grep -n '"migrate"\|"scripts"' && npm test 2>&1 | tail -5

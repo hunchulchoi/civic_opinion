@@ -14,6 +14,13 @@ function voteRateLimit() {
   return Number(process.env.VOTE_RATE_LIMIT ?? 30);
 }
 
+function rateGuard(userId: string, postId: string, path: string) {
+  const rl = checkRateLimit(`vote:${userId}`, voteRateLimit(), VOTE_RATE_WINDOW_MS);
+  if (rl.allowed) return null;
+  logEvent("warn", "rate_limited", { userId, postId, path });
+  return Response.json({ error: "RATE_LIMITED" }, { status: 429 });
+}
+
 const voteSchema = z.object({
   choice: z.enum(["AGREE", "DISAGREE"]),
   requestId: z.string().min(8).max(128).optional(),
@@ -54,11 +61,8 @@ export async function POST(
   const postId = await parsePostId(ctx);
   if (!postId) return Response.json({ error: "NOT_FOUND" }, { status: 404 });
 
-  const rl = checkRateLimit(`vote:${user.userId}`, voteRateLimit(), VOTE_RATE_WINDOW_MS);
-  if (!rl.allowed) {
-    logEvent("warn", "rate_limited", { userId: user.userId, postId, path: "votes.post" });
-    return Response.json({ error: "RATE_LIMITED" }, { status: 429 });
-  }
+  const denied = rateGuard(user.userId, postId, "votes.post");
+  if (denied) return denied;
 
   const parsed = voteSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
@@ -108,6 +112,9 @@ export async function PATCH(
   const postId = await parsePostId(ctx);
   if (!postId) return Response.json({ error: "NOT_FOUND" }, { status: 404 });
 
+  const deniedPatch = rateGuard(user.userId, postId, "votes.patch");
+  if (deniedPatch) return deniedPatch;
+
   const parsed = voteSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return Response.json(
@@ -149,6 +156,9 @@ export async function DELETE(
 
   const postId = await parsePostId(ctx);
   if (!postId) return Response.json({ error: "NOT_FOUND" }, { status: 404 });
+
+  const deniedDel = rateGuard(user.userId, postId, "votes.delete");
+  if (deniedDel) return deniedDel;
 
   const raw = await req.json().catch(() => ({}));
   const parsed = revokeSchema.safeParse(raw ?? {});

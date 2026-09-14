@@ -28,6 +28,7 @@ vi.mock("@/server/db", () => ({
 import { provisionKakaoUser } from "@/features/auth/provision";
 import { createSession, SESSION_COOKIE } from "@/features/auth/session";
 import { POST as postsPost } from "@/app/api/posts/route";
+import { resetRateLimits } from "@/server/rateLimit";
 
 function authedReq(token: string, payload: unknown) {
   const req = new NextRequest("http://localhost:3000/api/posts", {
@@ -141,6 +142,39 @@ runIfDb("POST /api/posts (integration)", () => {
         postId,
       ]);
       expect(row.rows[0].body).toBe(xss.body);
+    });
+  });
+
+  it("만료된 세션으로 작성 시 401 (E5)", async () => {
+    await freshDb(async (client) => {
+      const { userId } = await provisionKakaoUser({ subject: "k-exp" });
+      const { token } = await createSession(client, userId);
+      await client.query(
+        "UPDATE sessions SET expires_at = now() - interval '1 second' WHERE user_id=$1",
+        [userId],
+      );
+      const res = await postsPost(authedReq(token, validBody));
+      expect(res.status).toBe(401);
+    });
+  });
+
+  it("작성 속도 제한 초과 시 429 (E7)", async () => {
+    await freshDb(async (client) => {
+      process.env.POST_RATE_LIMIT = "2";
+      resetRateLimits();
+      try {
+        const { userId } = await provisionKakaoUser({ subject: "k-rl" });
+        const { token } = await createSession(client, userId);
+        const statuses: number[] = [];
+        for (let i = 0; i < 3; i++) {
+          const res = await postsPost(authedReq(token, validBody));
+          statuses.push(res.status);
+        }
+        expect(statuses).toEqual([201, 201, 429]);
+      } finally {
+        delete process.env.POST_RATE_LIMIT;
+        resetRateLimits();
+      }
     });
   });
 });

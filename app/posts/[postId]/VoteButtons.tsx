@@ -43,7 +43,7 @@ export function VoteButtons({
       setDisagree(body.disagreeCount);
     }
     if (res.status === 409) {
-      setError("이미 반대 입장으로 투표했습니다. 변경을 이용하세요.");
+      setError("이미 다른 선택으로 투표했습니다. 반대편 버튼으로 변경하세요.");
       return;
     }
     if (!res.ok) {
