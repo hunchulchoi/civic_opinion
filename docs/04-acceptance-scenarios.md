@@ -69,12 +69,12 @@
 
 | 순위 | 카테고리 | 참여량 | 비고 |
 |---|---|---|---|
-| 1 | welfare | 3 | P3만 |
-| 1 | election | 3 | P1+P2, 동률 → 동률 규칙으로 welfare·election 순서 검증 |
-| 3 | realestate | 0 | |
-| 3 | local | 0 | P5가 HIDDEN이므로 V9 미반영 |
+| 1 | election | 5 | P1(3)+P2(2). 초기 문서의 3은 산정 오류 → #17에서 정정 |
+| 2 | welfare | 3 | P3만 |
+| 3 | local | 0 | P5가 HIDDEN이므로 V9 미반영. 동률 규칙: 총량→찬성→slug 순 |
+| 4 | realestate | 0 | |
 
-- 필터 검증: `ageBand=40대` 적용 시 P1 찬성 1(U4), `ageBand=NONE` 시 P2 찬성 1(U6)
+- 필터 검증: `ageBand=40대` 적용 시 P1 찬성 1(U3)·P2 반대 1(U3). 필터 미적용 시 U6(연령 미상)의 P2 찬성 포함
 - `countedAt` 기준시각이 응답에 포함되어야 함
 
 ## 3. 검수 시나리오
