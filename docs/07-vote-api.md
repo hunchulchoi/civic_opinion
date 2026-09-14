@@ -37,3 +37,10 @@ DELETE는 body 생략 가능.
 - 철회: DELETE, status=REVOKED + `REVOKE` 이벤트. 집계에서 제외.
 - 재투표: REVOKED 행 재활성화 + `RESTORE` 이벤트. 이벤트 로그는 append-only 유지.
 - `VOTE_CHANGE_ALLOWED`/`VOTE_REVOKE_ALLOWED`=false로 불가 정책 전환 가능.
+
+## 속도 제한·어뷰징 로그 (이슈 #16)
+
+- 인메모리 슬라이딩 윈도: `VOTE_RATE_LIMIT`(기본 30)회/분/계정.
+- 초과 시 429 RATE_LIMITED + `rate_limited` 구조화 JSON 로그(warn).
+- 다른 선택 재요청 409 시 `vote_conflict` 경고 로그 (userId, 기존/시도 선택).
+- 로그 포맷: `{"ts","level","event",...}` — server/log.ts.

@@ -4,7 +4,15 @@ import { getSessionUser, unauthorized } from "@/features/auth/session";
 import { getPool } from "@/server/db";
 import { castVote, postVoteCounts } from "@/features/votes/cast";
 import { changeVote, revokeVote } from "@/features/votes/change";
+import { checkRateLimit } from "@/server/rateLimit";
+import { logEvent } from "@/server/log";
 import type { Queryable } from "@/server/migrate";
+
+const VOTE_RATE_WINDOW_MS = 60_000;
+
+function voteRateLimit() {
+  return Number(process.env.VOTE_RATE_LIMIT ?? 30);
+}
 
 const voteSchema = z.object({
   choice: z.enum(["AGREE", "DISAGREE"]),
@@ -46,6 +54,12 @@ export async function POST(
   const postId = await parsePostId(ctx);
   if (!postId) return Response.json({ error: "NOT_FOUND" }, { status: 404 });
 
+  const rl = checkRateLimit(`vote:${user.userId}`, voteRateLimit(), VOTE_RATE_WINDOW_MS);
+  if (!rl.allowed) {
+    logEvent("warn", "rate_limited", { userId: user.userId, postId, path: "votes.post" });
+    return Response.json({ error: "RATE_LIMITED" }, { status: 429 });
+  }
+
   const parsed = voteSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return Response.json(
@@ -70,6 +84,12 @@ export async function POST(
       ...(await payloadFor(client, postId, result.choice)),
     };
     if (result.kind === "conflict") {
+      logEvent("warn", "vote_conflict", {
+        userId: user.userId,
+        postId,
+        existingChoice: result.choice,
+        attemptedChoice: parsed.data.choice,
+      });
       return Response.json({ ...body, error: "VOTE_EXISTS" }, { status: 409 });
     }
     return Response.json(body, { status: result.kind === "created" ? 201 : 200 });
