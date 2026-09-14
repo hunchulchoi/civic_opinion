@@ -74,13 +74,41 @@ export async function castVote(
       return { kind: "created", voteId, choice };
     }
 
-    const existing = await db.query<{ id: string; choice: VoteChoice }>(
-      "SELECT id, choice FROM votes WHERE post_id=$1 AND user_id=$2",
+    const existing = await db.query<{
+      id: string;
+      choice: VoteChoice;
+      status: string;
+    }>(
+      "SELECT id, choice, status FROM votes WHERE post_id=$1 AND user_id=$2",
       [postId, userId],
     );
     const row = existing.rows[0];
+    if (!row) {
+      await db.query("COMMIT");
+      return { kind: "notFound" };
+    }
+    if (row.status === "REVOKED") {
+      try {
+        await db.query(
+          "UPDATE votes SET status='ACTIVE', choice=$1, updated_at=now() WHERE id=$2",
+          [choice, row.id],
+        );
+        await db.query(
+          `INSERT INTO vote_events(vote_id, post_id, user_id, action, before_choice, after_choice, request_id)
+           VALUES ($1,$2,$3,'RESTORE',NULL,$4,$5)`,
+          [row.id, postId, userId, choice, requestId ?? null],
+        );
+      } catch (err) {
+        if (isUniqueViolation(err)) {
+          await db.query("ROLLBACK");
+          return replayByRequestId(db, requestId!);
+        }
+        throw err;
+      }
+      await db.query("COMMIT");
+      return { kind: "created", voteId: row.id, choice };
+    }
     await db.query("COMMIT");
-    if (!row) return { kind: "notFound" };
     return row.choice === choice
       ? { kind: "same", voteId: row.id, choice: row.choice }
       : { kind: "conflict", choice: row.choice };
