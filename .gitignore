@@ -1,0 +1,9 @@
+.env
+AGENTS.local.md
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
