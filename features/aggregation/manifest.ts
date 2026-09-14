@@ -105,19 +105,20 @@ export async function buildDailyManifest(
   const snapshot = await collectDailySnapshot(db, day);
   const payloadHash = sha256(canonicalJson(snapshot));
 
-  const prev = await db.query<{ chain_hash: string }>(
-    `SELECT chain_hash FROM daily_manifests
-     WHERE day < $1 ORDER BY day DESC, version DESC LIMIT 1`,
-    [day],
-  );
-  const prevHash = prev.rows[0]?.chain_hash ?? null;
-  const chainHash = sha256(`${prevHash ?? ""}:${payloadHash}`);
-
   const versionRes = await db.query<{ next: number }>(
     `SELECT COALESCE(MAX(version),0)+1 AS next FROM daily_manifests WHERE day=$1`,
     [day],
   );
   const version = Number(versionRes.rows[0].next);
+
+  const prev = await db.query<{ chain_hash: string }>(
+    `SELECT chain_hash FROM daily_manifests
+     WHERE day < $1 OR (day = $1 AND version < $2)
+     ORDER BY day DESC, version DESC LIMIT 1`,
+    [day, version],
+  );
+  const prevHash = prev.rows[0]?.chain_hash ?? null;
+  const chainHash = sha256(`${prevHash ?? ""}:${payloadHash}`);
 
   const ins = await db.query<{ id: string }>(
     `INSERT INTO daily_manifests(day, version, payload, payload_hash, prev_hash, chain_hash)
