@@ -5,6 +5,7 @@ export default defineConfig({
     environment: "node",
     include: ["tests/**/*.test.{ts,tsx}"],
     setupFiles: ["tests/helpers/env.ts"],
+    fileParallelism: false,
   },
   resolve: {
     alias: {

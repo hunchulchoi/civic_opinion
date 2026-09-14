@@ -1,13 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafa;
-  --foreground: #171717;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --agree: #1d4ed8;
-  --disagree: #b91c1c;
-  --accent: #111827;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --agree: #2563eb;
+  --agree-hover: #1d4ed8;
+  --agree-bg: #eff6ff;
+  --disagree: #dc2626;
+  --disagree-hover: #b91c1c;
+  --disagree-bg: #fef2f2;
+  --accent: #0f172a;
+  --accent-hover: #1e293b;
 }
 
 @theme inline {
@@ -16,13 +21,26 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-agree: var(--agree);
+  --color-agree-hover: var(--agree-hover);
+  --color-agree-bg: var(--agree-bg);
   --color-disagree: var(--disagree);
+  --color-disagree-hover: var(--disagree-hover);
+  --color-disagree-bg: var(--disagree-bg);
   --color-accent: var(--accent);
-  --font-sans: var(--font-geist-sans);
+  --color-accent-hover: var(--accent-hover);
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: #dbeafe;
+  color: #1e40af;
 }

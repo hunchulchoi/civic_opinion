@@ -10,6 +10,13 @@ import { EmptyState, ErrorState } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
+const CATEGORY_COLORS: Record<string, { bg: string; text: string; border: string }> = {
+  election: { bg: "bg-blue-50", text: "text-blue-700", border: "border-blue-200" },
+  realestate: { bg: "bg-amber-50", text: "text-amber-800", border: "border-amber-200" },
+  welfare: { bg: "bg-emerald-50", text: "text-emerald-800", border: "border-emerald-200" },
+  local: { bg: "bg-purple-50", text: "text-purple-800", border: "border-purple-200" },
+};
+
 export default async function PostsPage({
   searchParams,
 }: {
@@ -45,89 +52,193 @@ export default async function PostsPage({
   };
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold">의견 목록</h1>
-
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="카테고리 필터">
+    <div className="space-y-6">
+      {/* Top Header & Write CTA */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            의견 목록
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            시민들이 직접 발의하고 투표하는 공공 정책 아젠다입니다.
+          </p>
+        </div>
         <Link
-          href={qs({ category: undefined, cursor: undefined })}
-          aria-pressed={!category}
-          className={`rounded-full border px-3 py-1 text-sm ${!category ? "border-accent bg-accent text-white" : "border-line bg-white"}`}
+          href="/posts/new"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-blue-500/20 hover:bg-blue-700 active:scale-98 transition-all self-start sm:self-auto"
         >
-          전체
+          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+          </svg>
+          새 의견 작성하기
         </Link>
-        {categories.map((c) => (
+      </div>
+
+      {/* Filter and Sort Bar */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+        {/* Categories */}
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="카테고리 필터">
+          <span className="text-xs font-bold text-slate-400 mr-1">분야:</span>
           <Link
-            key={c.slug}
-            href={qs({ category: c.slug, cursor: undefined })}
-            aria-pressed={category === c.slug}
-            className={`rounded-full border px-3 py-1 text-sm ${category === c.slug ? "border-accent bg-accent text-white" : "border-line bg-white"}`}
+            href={qs({ category: undefined, cursor: undefined })}
+            aria-pressed={!category}
+            className={`rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all ${
+              !category
+                ? "bg-slate-900 text-white shadow-sm"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
+            }`}
           >
-            {c.name}
+            전체
           </Link>
-        ))}
+          {categories.map((c) => (
+            <Link
+              key={c.slug}
+              href={qs({ category: c.slug, cursor: undefined })}
+              aria-pressed={category === c.slug}
+              className={`rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all ${
+                category === c.slug
+                  ? "bg-slate-900 text-white shadow-sm"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
+              }`}
+            >
+              {c.name}
+            </Link>
+          ))}
+        </div>
+
+        {/* Sort Controls & Active Filters */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm">
+          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl" role="group" aria-label="정렬">
+            <Link
+              href={qs({ sort: "latest", cursor: undefined })}
+              aria-current={sort === "latest" ? "true" : undefined}
+              className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
+                sort === "latest"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-500 hover:text-slate-900"
+              }`}
+            >
+              최신순
+            </Link>
+            <Link
+              href={qs({ sort: "popular", cursor: undefined })}
+              aria-current={sort === "popular" ? "true" : undefined}
+              className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
+                sort === "popular"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-500 hover:text-slate-900"
+              }`}
+            >
+              참여순
+            </Link>
+          </div>
+
+          {ageBand ? (
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 border border-blue-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-blue-600" />
+              연령대 필터: {ageBand}
+            </div>
+          ) : null}
+        </div>
       </div>
 
-      <div className="mt-3 flex gap-4 text-sm" role="group" aria-label="정렬">
-        <Link
-          href={qs({ sort: "latest", cursor: undefined })}
-          aria-current={sort === "latest" ? "true" : undefined}
-          className={sort === "latest" ? "font-bold" : "text-muted"}
-        >
-          최신순
-        </Link>
-        <Link
-          href={qs({ sort: "popular", cursor: undefined })}
-          aria-current={sort === "popular" ? "true" : undefined}
-          className={sort === "popular" ? "font-bold" : "text-muted"}
-        >
-          참여순
-        </Link>
-        {ageBand ? (
-          <span className="ml-auto text-muted">연령대 필터: {ageBand}</span>
-        ) : null}
-      </div>
-
+      {/* Posts Feed */}
       {items.length === 0 ? (
-        <div className="mt-6">
+        <div className="mt-8">
           <EmptyState
             title="조건에 맞는 의견이 없습니다"
             hint="필터를 바꾸거나 첫 의견을 작성해 보세요."
           />
         </div>
       ) : (
-        <ul className="mt-6 space-y-3">
-          {items.map((p) => (
-            <li key={p.id}>
-              <Link
-                href={`/posts/${p.id}`}
-                className="block rounded-lg border border-line bg-white p-4 hover:bg-zinc-50"
-              >
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-xs text-muted">
-                    [{p.category.name}]
-                    {p.ageBand ? ` ${p.ageBand}` : ""}
-                  </span>
-                  <span className="font-medium">{p.title}</span>
-                </div>
-                <div className="mt-2 flex gap-4 text-sm">
-                  <span className="text-agree">찬성 {p.agreeCount}</span>
-                  <span className="text-disagree">반대 {p.disagreeCount}</span>
-                  <span className="text-muted">참여 {p.totalCount}</span>
-                </div>
-              </Link>
-            </li>
-          ))}
+        <ul className="space-y-3.5">
+          {items.map((p) => {
+            const catColor = CATEGORY_COLORS[p.category.slug] ?? {
+              bg: "bg-slate-100",
+              text: "text-slate-700",
+              border: "border-slate-200",
+            };
+            const agreePercent =
+              p.totalCount > 0 ? Math.round((p.agreeCount / p.totalCount) * 100) : 50;
+
+            return (
+              <li key={p.id}>
+                <Link
+                  href={`/posts/${p.id}`}
+                  className="group block rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm hover:border-blue-300 hover:shadow-md transition-all"
+                >
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <span
+                      className={`inline-flex items-center rounded-lg px-2.5 py-0.5 text-xs font-bold border ${catColor.bg} ${catColor.text} ${catColor.border}`}
+                    >
+                      {p.category.name}
+                    </span>
+                    {p.ageBand ? (
+                      <span className="inline-flex items-center rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                        작성자 {p.ageBand}
+                      </span>
+                    ) : null}
+                    <span className="text-xs text-slate-400 ml-auto">
+                      {new Date(p.createdAt).toLocaleDateString("ko-KR")}
+                    </span>
+                  </div>
+
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug">
+                    {p.title}
+                  </h2>
+
+                  {/* Vote Metric Bar */}
+                  <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                    <div className="flex items-center gap-3 text-xs sm:text-sm font-semibold">
+                      <span className="inline-flex items-center gap-1.5 text-blue-600 font-bold">
+                        <span className="h-2 w-2 rounded-full bg-blue-600" />
+                        찬성 {p.agreeCount}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-red-600 font-bold">
+                        <span className="h-2 w-2 rounded-full bg-red-600" />
+                        반대 {p.disagreeCount}
+                      </span>
+                      <span className="text-slate-400 font-normal">
+                        참여 {p.totalCount}
+                      </span>
+                    </div>
+
+                    {p.totalCount > 0 ? (
+                      <div className="flex items-center gap-2 sm:w-44">
+                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100 flex gap-0.5">
+                          <div
+                            className="h-full rounded-full bg-blue-500"
+                            style={{ width: `${agreePercent}%` }}
+                          />
+                          <div
+                            className="h-full rounded-full bg-red-500"
+                            style={{ width: `${100 - agreePercent}%` }}
+                          />
+                        </div>
+                        <span className="text-[11px] font-bold text-slate-500 shrink-0">
+                          {agreePercent}%
+                        </span>
+                      </div>
+                    ) : null}
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
 
+      {/* Pagination */}
       {hasMore ? (
-        <div className="mt-6 text-center">
+        <div className="mt-8 text-center">
           <Link
             href={qs({ cursor: encodeCursor(offset + parsed.data.limit) })}
-            className="rounded-md border border-line bg-white px-4 py-2 text-sm"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 hover:border-slate-300 active:scale-98 transition-all"
           >
             다음 페이지
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+            </svg>
           </Link>
         </div>
       ) : null}
