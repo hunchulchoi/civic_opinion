@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko" class="h-full scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시민의견 — 카카오 1인 1표 공공 의제 스코어보드</title>
+  <meta name="description" content="카카오 1인 1계정 인증 기반의 조작 없는 투명한 공공 의제 찬반 투표 및 실시간 카테고리 스코어보드" />
+
+  <!-- Pretendard Korean Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+              950: '#0f172a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      text-wrap: balance;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-full flex flex-col bg-slate-50/60 text-slate-900 selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Header Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md transition-all">
+    <nav aria-label="주요 메뉴" class="mx-auto flex max-w-5xl items-center justify-between px-4 sm:px-6 py-3.5">
+      <div class="flex items-center gap-6 sm:gap-8">
+        <a href="#" class="flex items-center gap-2.5 group">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white font-black text-lg shadow-sm shadow-blue-500/30 transition-transform group-hover:scale-105">
+            시
+          </div>
+          <div class="flex flex-col">
+            <span class="font-extrabold tracking-tight text-lg leading-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+              시민의견
+            </span>
+            <span class="text-[10px] font-semibold text-slate-400 tracking-wider">
+              CIVIC OPINION
+            </span>
+          </div>
+        </a>
+
+        <div class="hidden sm:flex items-center gap-1 text-sm font-medium text-slate-600">
+          <a href="#" class="rounded-lg px-3 py-1.5 text-blue-600 font-semibold bg-blue-50/60">스코어보드</a>
+          <a href="#" class="rounded-lg px-3 py-1.5 hover:bg-slate-100 hover:text-slate-900 transition-colors">의견 목록</a>
+          <a href="#" class="rounded-lg px-3 py-1.5 hover:bg-slate-100 hover:text-slate-900 transition-colors">의견 쓰기</a>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="#" class="inline-flex items-center gap-2 rounded-xl bg-[#FEE500] px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#191919] shadow-sm hover:brightness-95 active:scale-[0.98] transition-all">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3C6.477 3 2 6.477 2 10.77c0 2.76 1.83 5.18 4.606 6.556l-.94 3.493a.5.5 0 00.73.543l4.137-2.736c.477.054.966.084 1.467.084 5.523 0 10-3.477 10-7.77C22 6.477 17.523 3 12 3z" />
+          </svg>
+          <span>카카오 로그인</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 py-8 space-y-8">
+
+    <!-- Redesigned Hero Banner -->
+    <section class="relative overflow-hidden rounded-3xl bg-slate-950 p-7 sm:p-10 text-white border border-slate-800/80 shadow-2xl shadow-slate-950/20">
+      <div class="relative z-10 max-w-3xl">
+        <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-slate-200 backdrop-blur-md border border-white/10 mb-4">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span>공공 의제 실시간 집계 시스템</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white">
+          시민이 결정하는 공공 의제 스코어보드
+        </h1>
+        <p class="mt-3.5 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+          카카오 1인 1계정 인증 원칙으로 조작 없는 시민 여론을 투명하게 수렴합니다.
+          연령대별 필터를 통해 세대별 찬반 시각과 여론 동향을 실시간으로 확인하세요.
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm text-slate-300">
+          <div class="flex items-center gap-2.5 rounded-xl bg-white/10 px-4 py-2.5 backdrop-blur-sm border border-white/10">
+            <span class="text-blue-400 font-black text-lg tabular-nums">47,200</span>
+            <span class="text-slate-400 text-xs">총 참여표</span>
+          </div>
+          <div class="flex items-center gap-2.5 rounded-xl bg-white/10 px-4 py-2.5 backdrop-blur-sm border border-white/10">
+            <span class="text-slate-200 font-black text-lg tabular-nums">184</span>
+            <span class="text-slate-400 text-xs">등록된 의제</span>
+          </div>
+          <p class="text-xs text-slate-400 ml-auto self-center tabular-nums">
+            기준시각 2026. 9. 14. 오후 9:30:00
+          </p>
+        </div>
+      </div>
+
+      <!-- Considered Subtle Ambient Glow -->
+      <div class="absolute -right-20 -bottom-20 h-72 w-72 rounded-full bg-blue-600/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute right-40 -top-20 h-64 w-64 rounded-full bg-slate-700/15 blur-3xl pointer-events-none"></div>
+    </section>
+
+    <!-- Age Band Filter Bar -->
+    <section aria-labelledby="filter-heading" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+        <h2 id="filter-heading" class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <svg class="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+          </svg>
+          연령대별 여론 필터
+        </h2>
+        <span class="text-xs text-slate-500" id="filter-status-desc">전체 연령대 통합 집계</span>
+      </div>
+
+      <div class="flex flex-wrap gap-2" role="group" aria-label="연령대 필터">
+        <button class="filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 ease-out active:scale-[0.98] bg-slate-900 text-white shadow-sm ring-2 ring-slate-900/10">전체</button>
+        <button class="filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 ease-out active:scale-[0.98] bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 hover:scale-[1.02] border border-slate-200/60">20대 이하</button>
+        <button class="filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 ease-out active:scale-[0.98] bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 hover:scale-[1.02] border border-slate-200/60">30대</button>
+        <button class="filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 ease-out active:scale-[0.98] bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 hover:scale-[1.02] border border-slate-200/60">40대</button>
+        <button class="filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 ease-out active:scale-[0.98] bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 hover:scale-[1.02] border border-slate-200/60">50대</button>
+        <button class="filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 ease-out active:scale-[0.98] bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 hover:scale-[1.02] border border-slate-200/60">60대 이상</button>
+      </div>
+    </section>
+
+    <!-- Visual Analytics Charts Section -->
+    <section aria-label="스코어보드 시각화 차트" class="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-8 shadow-sm space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+            <svg class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            실시간 여론 분석 차트
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            전체 시민의 카테고리별 찬반 동향 및 참여 비중
+          </p>
+        </div>
+        <div class="inline-flex items-center gap-3 text-xs font-semibold self-start sm:self-auto">
+          <span class="inline-flex items-center gap-1.5 text-blue-700">
+            <span class="h-2.5 w-2.5 rounded-full bg-blue-600"></span>
+            찬성 (Agree)
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-red-700">
+            <span class="h-2.5 w-2.5 rounded-full bg-red-600"></span>
+            반대 (Disagree)
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Comparative Bar Chart (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            분야별 찬성 vs 반대 투표 분포
+          </h3>
+
+          <div class="space-y-4">
+            <!-- Welfare -->
+            <div class="rounded-2xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 p-3.5 sm:p-4 transition-all duration-200 hover:border-blue-200">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-700 tabular-nums">1</span>
+                  <span class="text-sm font-bold text-slate-900">복지·노동</span>
+                  <span class="text-xs text-slate-400 tabular-nums">(총 18,420표)</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-bold tabular-nums">
+                  <span class="text-blue-600">62% (11,420)</span>
+                  <span class="text-slate-300">/</span>
+                  <span class="text-red-600">38% (7,000)</span>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div class="h-4 w-full rounded-full bg-slate-200/80 p-0.5 flex overflow-hidden">
+                  <div class="h-full rounded-l-full bg-blue-600 transition-all duration-500" style="width: 62%"></div>
+                  <div class="h-full rounded-r-full bg-red-600 transition-all duration-500" style="width: 38%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-slate-400 px-0.5 tabular-nums">
+                  <span>상대 참여율: 100%</span>
+                  <span>게시글 72개</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Realestate -->
+            <div class="rounded-2xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 p-3.5 sm:p-4 transition-all duration-200 hover:border-amber-200">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-700 tabular-nums">2</span>
+                  <span class="text-sm font-bold text-slate-900">부동산·주거</span>
+                  <span class="text-xs text-slate-400 tabular-nums">(총 14,850표)</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-bold tabular-nums">
+                  <span class="text-blue-600">45% (6,682)</span>
+                  <span class="text-slate-300">/</span>
+                  <span class="text-red-600">55% (8,168)</span>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div class="h-4 w-full rounded-full bg-slate-200/80 p-0.5 flex overflow-hidden">
+                  <div class="h-full rounded-l-full bg-blue-600 transition-all duration-500" style="width: 45%"></div>
+                  <div class="h-full rounded-r-full bg-red-600 transition-all duration-500" style="width: 55%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-slate-400 px-0.5 tabular-nums">
+                  <span>상대 참여율: 81%</span>
+                  <span>게시글 54개</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Election -->
+            <div class="rounded-2xl border border-slate-100 bg-slate-50/50 hover:bg-slate-50 p-3.5 sm:p-4 transition-all duration-200 hover:border-blue-200">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-700 tabular-nums">3</span>
+                  <span class="text-sm font-bold text-slate-900">정치·선거제도</span>
+                  <span class="text-xs text-slate-400 tabular-nums">(총 8,930표)</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-bold tabular-nums">
+                  <span class="text-blue-600">58% (5,180)</span>
+                  <span class="text-slate-300">/</span>
+                  <span class="text-red-600">42% (3,750)</span>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div class="h-4 w-full rounded-full bg-slate-200/80 p-0.5 flex overflow-hidden">
+                  <div class="h-full rounded-l-full bg-blue-600 transition-all duration-500" style="width: 58%"></div>
+                  <div class="h-full rounded-r-full bg-red-600 transition-all duration-500" style="width: 42%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-slate-400 px-0.5 tabular-nums">
+                  <span>상대 참여율: 48%</span>
+                  <span>게시글 36개</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Donut Share Chart (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center rounded-2xl bg-slate-50/70 p-6 border border-slate-100">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 self-start">
+            카테고리별 참여 점유율
+          </h3>
+
+          <div class="relative flex items-center justify-center">
+            <svg class="h-48 w-48 -rotate-90 transform" viewBox="0 0 160 160">
+              <circle cx="80" cy="80" r="68" class="stroke-slate-200" stroke-width="16" fill="transparent" />
+              <!-- Welfare Segment (39%) -->
+              <circle cx="80" cy="80" r="68" stroke="#10b981" stroke-width="16" stroke-dasharray="166 261" stroke-dashoffset="0" stroke-linecap="round" fill="transparent" />
+              <!-- Real Estate (31%) -->
+              <circle cx="80" cy="80" r="68" stroke="#f59e0b" stroke-width="16" stroke-dasharray="132 295" stroke-dashoffset="-166" stroke-linecap="round" fill="transparent" />
+              <!-- Election (19%) -->
+              <circle cx="80" cy="80" r="68" stroke="#3b82f6" stroke-width="16" stroke-dasharray="81 346" stroke-dashoffset="-298" stroke-linecap="round" fill="transparent" />
+              <!-- Local (11%) -->
+              <circle cx="80" cy="80" r="68" stroke="#8b5cf6" stroke-width="16" stroke-dasharray="48 379" stroke-dashoffset="-379" stroke-linecap="round" fill="transparent" />
+            </svg>
+            <div class="pointer-events-none absolute flex flex-col items-center justify-center text-center">
+              <span class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight tabular-nums">47,200</span>
+              <span class="text-[11px] font-semibold text-slate-500">총 투표 참여</span>
+            </div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-2 gap-2.5 w-full">
+            <div class="flex items-center justify-between rounded-xl px-2.5 py-1.5 bg-white shadow-sm ring-1 ring-slate-200">
+              <div class="flex items-center gap-1.5 truncate">
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                <span class="text-xs font-bold text-slate-700 truncate">복지·노동</span>
+              </div>
+              <span class="text-xs font-bold text-slate-900 ml-1 tabular-nums">39%</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl px-2.5 py-1.5 bg-white shadow-sm ring-1 ring-slate-200">
+              <div class="flex items-center gap-1.5 truncate">
+                <span class="h-2.5 w-2.5 rounded-full bg-amber-500 shrink-0"></span>
+                <span class="text-xs font-bold text-slate-700 truncate">부동산·주거</span>
+              </div>
+              <span class="text-xs font-bold text-slate-900 ml-1 tabular-nums">31%</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl px-2.5 py-1.5 bg-white shadow-sm ring-1 ring-slate-200">
+              <div class="flex items-center gap-1.5 truncate">
+                <span class="h-2.5 w-2.5 rounded-full bg-blue-500 shrink-0"></span>
+                <span class="text-xs font-bold text-slate-700 truncate">정치·선거</span>
+              </div>
+              <span class="text-xs font-bold text-slate-900 ml-1 tabular-nums">19%</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl px-2.5 py-1.5 bg-white shadow-sm ring-1 ring-slate-200">
+              <div class="flex items-center gap-1.5 truncate">
+                <span class="h-2.5 w-2.5 rounded-full bg-purple-500 shrink-0"></span>
+                <span class="text-xs font-bold text-slate-700 truncate">지방·행정</span>
+              </div>
+              <span class="text-xs font-bold text-slate-900 ml-1 tabular-nums">11%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Leaderboard Category Cards Section -->
+    <section aria-label="카테고리 순위 목록">
+      <ol class="space-y-4">
+        <!-- Rank 1 -->
+        <li class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md hover:border-slate-300 hover:-translate-y-0.5 transition-all duration-300 ease-out">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4 min-w-0">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-black text-lg tabular-nums bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-md shadow-amber-500/20 transition-transform group-hover:scale-105" aria-label="순위 1">
+                1
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2.5">
+                  <a href="#" class="font-bold text-lg text-slate-900 group-hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
+                    복지·노동
+                    <svg class="h-4 w-4 text-slate-400 group-hover:translate-x-1 group-hover:text-blue-600 transition-all duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </a>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 tabular-nums">
+                  게시글 72개 · 참여 18,420표
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 self-end sm:self-center text-xs sm:text-sm tabular-nums">
+              <span class="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-1.5 font-bold text-blue-700 border border-blue-100">
+                <span class="h-2 w-2 rounded-full bg-blue-600"></span>
+                찬성 11,420
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-3 py-1.5 font-bold text-red-700 border border-red-100">
+                <span class="h-2 w-2 rounded-full bg-red-600"></span>
+                반대 7,000
+              </span>
+            </div>
+          </div>
+          <div class="mt-5 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold tabular-nums">
+              <span class="text-blue-700">찬성 62% (11,420표)</span>
+              <span class="text-red-700">반대 38% (7,000표)</span>
+            </div>
+            <div class="h-3 w-full overflow-hidden rounded-full bg-slate-100 p-0.5 flex gap-1">
+              <div class="h-full rounded-full bg-blue-600 transition-all duration-500 shadow-sm" style="width: 62%"></div>
+              <div class="h-full rounded-full bg-red-600 transition-all duration-500 shadow-sm" style="width: 38%"></div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Rank 2 -->
+        <li class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md hover:border-slate-300 hover:-translate-y-0.5 transition-all duration-300 ease-out">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4 min-w-0">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-black text-lg tabular-nums bg-gradient-to-br from-slate-400 to-slate-600 text-white shadow-sm transition-transform group-hover:scale-105" aria-label="순위 2">
+                2
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2.5">
+                  <a href="#" class="font-bold text-lg text-slate-900 group-hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
+                    부동산·주거
+                    <svg class="h-4 w-4 text-slate-400 group-hover:translate-x-1 group-hover:text-blue-600 transition-all duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </a>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 tabular-nums">
+                  게시글 54개 · 참여 14,850표
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 self-end sm:self-center text-xs sm:text-sm tabular-nums">
+              <span class="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-1.5 font-bold text-blue-700 border border-blue-100">
+                <span class="h-2 w-2 rounded-full bg-blue-600"></span>
+                찬성 6,682
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-3 py-1.5 font-bold text-red-700 border border-red-100">
+                <span class="h-2 w-2 rounded-full bg-red-600"></span>
+                반대 8,168
+              </span>
+            </div>
+          </div>
+          <div class="mt-5 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold tabular-nums">
+              <span class="text-blue-700">찬성 45% (6,682표)</span>
+              <span class="text-red-700">반대 55% (8,168표)</span>
+            </div>
+            <div class="h-3 w-full overflow-hidden rounded-full bg-slate-100 p-0.5 flex gap-1">
+              <div class="h-full rounded-full bg-blue-600 transition-all duration-500 shadow-sm" style="width: 45%"></div>
+              <div class="h-full rounded-full bg-red-600 transition-all duration-500 shadow-sm" style="width: 55%"></div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Rank 3 -->
+        <li class="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md hover:border-slate-300 hover:-translate-y-0.5 transition-all duration-300 ease-out">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-4 min-w-0">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-black text-lg tabular-nums bg-gradient-to-br from-amber-700 to-amber-900 text-white shadow-sm transition-transform group-hover:scale-105" aria-label="순위 3">
+                3
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2.5">
+                  <a href="#" class="font-bold text-lg text-slate-900 group-hover:text-blue-600 transition-colors inline-flex items-center gap-1.5">
+                    정치·선거제도
+                    <svg class="h-4 w-4 text-slate-400 group-hover:translate-x-1 group-hover:text-blue-600 transition-all duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+                    </svg>
+                  </a>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 tabular-nums">
+                  게시글 36개 · 참여 8,930표
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 self-end sm:self-center text-xs sm:text-sm tabular-nums">
+              <span class="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-1.5 font-bold text-blue-700 border border-blue-100">
+                <span class="h-2 w-2 rounded-full bg-blue-600"></span>
+                찬성 5,180
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-3 py-1.5 font-bold text-red-700 border border-red-100">
+                <span class="h-2 w-2 rounded-full bg-red-600"></span>
+                반대 3,750
+              </span>
+            </div>
+          </div>
+          <div class="mt-5 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold tabular-nums">
+              <span class="text-blue-700">찬성 58% (5,180표)</span>
+              <span class="text-red-700">반대 42% (3,750표)</span>
+            </div>
+            <div class="h-3 w-full overflow-hidden rounded-full bg-slate-100 p-0.5 flex gap-1">
+              <div class="h-full rounded-full bg-blue-600 transition-all duration-500 shadow-sm" style="width: 58%"></div>
+              <div class="h-full rounded-full bg-red-600 transition-all duration-500 shadow-sm" style="width: 42%"></div>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-slate-200 bg-white py-8 text-slate-500">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
+        <span class="font-semibold text-slate-700">시민의견 플랫폼</span>
+        <span class="hidden sm:inline text-slate-300">|</span>
+        <span>1인 1표 공공 의제 투표 검증 시스템</span>
+      </div>
+      <div class="flex items-center gap-4 text-slate-500">
+        <a href="#" class="hover:text-blue-600 transition-colors underline">일별 무결성 증명 (Manifest)</a>
+        <span class="text-slate-300">·</span>
+        <span>MVP v0.1</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Interactive filter chip active state handling
+    const buttons = document.querySelectorAll('.filter-btn');
+    const desc = document.getElementById('filter-status-desc');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => {
+          b.className = 'filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 ease-out active:scale-[0.98] bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 hover:scale-[1.02] border border-slate-200/60';
+        });
+        btn.className = 'filter-btn rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 ease-out active:scale-[0.98] bg-slate-900 text-white shadow-sm ring-2 ring-slate-900/10';
+        desc.textContent = btn.textContent === '전체' ? '전체 연령대 통합 집계' : `${btn.textContent} 응답자 표만 집계 중`;
+      });
+    });
+  </script>
+</body>
+</html>

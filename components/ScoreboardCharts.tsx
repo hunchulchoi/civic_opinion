@@ -162,24 +162,24 @@ export function ScoreboardCharts({
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-700">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 text-[11px] font-bold text-slate-700 tabular-nums">
                         {c.rank}
                       </span>
-                      <span className="text-sm font-bold text-slate-900">
+                      <span className="text-sm font-bold text-slate-900 break-keep">
                         {c.name}
                       </span>
-                      <span className="text-xs text-slate-400">
-                        (총 {c.totalCount}표)
+                      <span className="text-xs text-slate-400 tabular-nums">
+                        (총 {c.totalCount.toLocaleString()}표)
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs font-bold">
+                    <div className="flex items-center gap-2 text-xs font-bold tabular-nums">
                       <span className="text-blue-600">
-                        {agreePercent}% ({c.agreeCount})
+                        {agreePercent}% ({c.agreeCount.toLocaleString()})
                       </span>
                       <span className="text-slate-300">/</span>
                       <span className="text-red-600">
-                        {disagreePercent}% ({c.disagreeCount})
+                        {disagreePercent}% ({c.disagreeCount.toLocaleString()})
                       </span>
                     </div>
                   </div>
@@ -189,18 +189,18 @@ export function ScoreboardCharts({
                     {/* Volume Bar Scale */}
                     <div className="h-4 w-full rounded-full bg-slate-200/80 p-0.5 flex overflow-hidden">
                       <div
-                        className="h-full rounded-l-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-500"
+                        className="h-full rounded-l-full bg-blue-600 transition-all duration-500"
                         style={{ width: `${(c.agreeCount / maxCategoryVotes) * 100}%` }}
                         title={`찬성 ${c.agreeCount}표`}
                       />
                       <div
-                        className="h-full rounded-r-full bg-gradient-to-r from-red-500 to-red-600 transition-all duration-500"
+                        className="h-full rounded-r-full bg-red-600 transition-all duration-500"
                         style={{ width: `${(c.disagreeCount / maxCategoryVotes) * 100}%` }}
                         title={`반대 ${c.disagreeCount}표`}
                       />
                     </div>
 
-                    <div className="flex justify-between text-[10px] text-slate-400 px-0.5">
+                    <div className="flex justify-between text-[10px] text-slate-400 px-0.5 tabular-nums">
                       <span>상대 참여율: {Math.round(volumeRatio)}%</span>
                       <span>게시글 {c.postCount}개</span>
                     </div>
@@ -255,10 +255,10 @@ export function ScoreboardCharts({
 
             {/* Center Label */}
             <div className="pointer-events-none absolute flex flex-col items-center justify-center text-center">
-              <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight tabular-nums">
                 {totalAllVotes.toLocaleString()}
               </span>
-              <span className="text-[11px] font-semibold text-slate-500">
+              <span className="text-[11px] font-semibold text-slate-500 break-keep">
                 총 투표 참여
               </span>
             </div>
@@ -284,11 +284,11 @@ export function ScoreboardCharts({
                       className="h-2.5 w-2.5 rounded-full shrink-0"
                       style={{ backgroundColor: seg.meta.color }}
                     />
-                    <span className="text-xs font-bold text-slate-700 truncate">
+                    <span className="text-xs font-bold text-slate-700 truncate break-keep">
                       {seg.name}
                     </span>
                   </div>
-                  <span className="text-xs font-bold text-slate-900 ml-1">
+                  <span className="text-xs font-bold text-slate-900 ml-1 tabular-nums">
                     {seg.percent}%
                   </span>
                 </div>
