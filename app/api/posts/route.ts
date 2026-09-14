@@ -8,6 +8,12 @@ import {
   encodeCursor,
 } from "@/server/validation/list";
 import { listPosts } from "@/features/posts/queries";
+import { checkRateLimit } from "@/server/rateLimit";
+import { logEvent } from "@/server/log";
+
+function postRateLimit() {
+  return Number(process.env.POST_RATE_LIMIT ?? 10);
+}
 
 export async function GET(req: NextRequest) {
   const params = Object.fromEntries(req.nextUrl.searchParams.entries());
@@ -34,6 +40,12 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const user = await getSessionUser(req);
   if (!user) return unauthorized();
+
+  const rl = checkRateLimit(`post:${user.userId}`, postRateLimit(), 60_000);
+  if (!rl.allowed) {
+    logEvent("warn", "rate_limited", { userId: user.userId, path: "posts.post" });
+    return Response.json({ error: "RATE_LIMITED" }, { status: 429 });
+  }
 
   const parsed = createPostSchema.safeParse(
     await req.json().catch(() => null),
