@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="64" viewBox="0 0 280 64" fill="none" role="img" aria-labelledby="title">
+  <title id="title">시민의견 — CIVIC OPINION</title>
+  <defs>
+    <linearGradient id="brand" x1="4" y1="4" x2="60" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#4f46e5"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#brand)"/>
+  <path d="M23 15h18a10 10 0 0 1 10 10v10a10 10 0 0 1-10 10H29l-12 7V43a10 10 0 0 1-4-8V25a10 10 0 0 1 10-10Z" fill="white"/>
+  <path d="m23 30 6 6 12-12" stroke="#3455e9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="80" y="34" fill="#0f172a" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" font-size="30" font-weight="800" letter-spacing="-1">시민의견</text>
+  <text x="82" y="53" fill="#64748b" font-family="Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="2.5">CIVIC OPINION</text>
+</svg>

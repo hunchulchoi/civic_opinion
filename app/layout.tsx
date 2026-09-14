@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getSessionUserFromCookies } from "@/features/auth/session";
 import "./globals.css";
@@ -44,21 +45,13 @@ export default async function RootLayout({
           >
             <div className="flex items-center gap-6 sm:gap-8">
               <Link href="/" className="flex items-center gap-2.5 group">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-500/20 transition-transform group-hover:scale-105">
-                  <svg
-                    className="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2.2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
-                </div>
+                <Image
+                  src="/brand/symbol.svg"
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="shrink-0 rounded-xl shadow-sm shadow-blue-500/20 transition-transform group-hover:scale-105"
+                />
                 <div className="flex flex-col">
                   <span className="font-extrabold tracking-tight text-lg leading-tight text-slate-900 group-hover:text-blue-600 transition-colors">
                     시민의견
