@@ -1,5 +1,12 @@
+import { loadEnvFile } from "node:process";
 import { getPool, closePool } from "../server/db";
 import { appliedVersions, loadMigrations, migrateDown, migrateUp } from "../server/migrate";
+
+try {
+  loadEnvFile(".env");
+} catch {
+  // Compose/Portainer inject DATABASE_URL; local .env is optional.
+}
 
 async function main() {
   const command = process.argv[2] ?? "up";

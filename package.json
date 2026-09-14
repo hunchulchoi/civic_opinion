@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "migrate": "tsx --env-file=.env scripts/migrate.ts"
+    "migrate": "tsx scripts/migrate.ts"
   },
   "dependencies": {
     "next": "16.3.5",

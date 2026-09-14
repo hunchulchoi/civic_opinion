@@ -21,4 +21,4 @@ COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/server ./server
 COPY --from=build /app/tsconfig.json ./tsconfig.json
 EXPOSE 3000
-CMD ["npm", "run", "start"]
+CMD ["sh", "-c", "npx tsx scripts/migrate.ts up && exec npm run start"]
