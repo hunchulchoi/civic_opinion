@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { getSessionUser, unauthorized } from "@/features/auth/session";
 import { query } from "@/server/db";
+import { updateProfileSchema } from "@/server/validation/profile";
 
 export async function GET(req: NextRequest) {
   const user = await getSessionUser(req);
@@ -22,4 +23,29 @@ export async function GET(req: NextRequest) {
       ageSource: p?.age_source ?? "NONE",
     },
   });
+}
+
+export async function PATCH(req: NextRequest) {
+  const user = await getSessionUser(req);
+  if (!user) return unauthorized();
+
+  const parsed = updateProfileSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return Response.json(
+      { error: "VALIDATION", details: parsed.error.flatten() },
+      { status: 400 },
+    );
+  }
+
+  const { ageBand } = parsed.data;
+  await query(
+    `UPDATE profiles
+        SET age_band = $1,
+            age_source = $2,
+            age_updated_at = now(),
+            updated_at = now()
+      WHERE user_id = $3`,
+    [ageBand, ageBand ? "SELF_DECLARED" : "NONE", user.userId],
+  );
+  return Response.json({ ok: true, ageBand });
 }

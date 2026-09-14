@@ -74,14 +74,11 @@ runIfDb("schema migration (integration)", () => {
     });
   });
 
-  it("down 마이그레이션으로 롤백된다", async () => {
+  it("down 마이그레이션으로 전부 롤백된다", async () => {
     await withTestSchema(async (client: Client) => {
-      await migrateUp(client);
-      const reverted = await migrateDown(client, 2);
-      expect(reverted).toEqual([
-        "0002_sessions_auth_events",
-        "0001_users_identities_profiles",
-      ]);
+      const applied = await migrateUp(client);
+      const reverted = await migrateDown(client, applied.length);
+      expect(reverted).toEqual([...applied].reverse());
       const tables = await client.query<{ n: string }>(
         `SELECT count(*)::text AS n FROM information_schema.tables
          WHERE table_schema = current_schema() AND table_name = 'users'`,
