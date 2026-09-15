@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { query } from "@/server/db";
 import {
@@ -27,9 +28,16 @@ export default async function Home({
       {/* Full-bleed Hero */}
       <section className="relative overflow-hidden bg-[#0a1116] text-white min-h-[min(72dvh,640px)] flex items-end">
         <div className="absolute inset-0 z-0" aria-hidden="true">
-          <div className="absolute inset-0 bg-[radial-gradient(900px_500px_at_15%_20%,rgba(15,118,110,0.35),transparent_55%),radial-gradient(700px_420px_at_85%_10%,rgba(100,116,139,0.25),transparent_50%),radial-gradient(600px_400px_at_70%_90%,rgba(15,118,110,0.18),transparent_45%)]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0a1116] via-[#0a1116]/40 to-transparent" />
-          <div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-civic/20 blur-3xl pointer-events-none" />
+          <Image
+            src="/hero/plaza.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[72%_center]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0a1116] via-[#0a1116]/78 to-[#0a1116]/28" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a1116] via-[#0a1116]/40 to-black/15" />
         </div>
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pb-14 pt-24 sm:pb-20 sm:pt-28">
