@@ -10,7 +10,9 @@ export function appBaseUrl(): string {
 
 export function kakaoConfig() {
   return {
-    clientId: requiredEnv("KAKAO_CLIENT_ID"),
+    // Kakao Developers names this value the REST API key. Keep CLIENT_ID as
+    // a backwards-compatible alias for existing deployments.
+    clientId: process.env.KAKAO_REST_API_KEY ?? requiredEnv("KAKAO_CLIENT_ID"),
     clientSecret: requiredEnv("KAKAO_CLIENT_SECRET"),
     redirectUri:
       process.env.KAKAO_REDIRECT_URI ?? `${appBaseUrl()}/api/auth/kakao/callback`,

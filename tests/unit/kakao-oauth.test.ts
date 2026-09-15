@@ -12,6 +12,7 @@ import { GET as startGet } from "@/app/api/auth/kakao/start/route";
 import { GET as callbackGet } from "@/app/api/auth/kakao/callback/route";
 import { buildAuthorizeUrl, fetchKakaoProfile, exchangeCodeForToken } from "@/features/auth/kakao";
 import { isSafeReturnTo, sanitizeReturnTo, STATE_COOKIE, RETURN_COOKIE } from "@/features/auth/oauthFlow";
+import { kakaoConfig } from "@/server/config";
 
 const env = {
   KAKAO_CLIENT_ID: "test-client-id",
@@ -44,6 +45,22 @@ describe("buildAuthorizeUrl", () => {
     expect(url.searchParams.get("redirect_uri")).toBe(env.KAKAO_REDIRECT_URI);
     expect(url.searchParams.get("state")).toBe("st");
     expect(url.searchParams.get("nonce")).toBe("nc");
+  });
+});
+
+describe("카카오 환경변수 호환", () => {
+  it("KAKAO_REST_API_KEY를 client_id로 사용한다", () => {
+    const clientId = process.env.KAKAO_CLIENT_ID;
+    const restApiKey = process.env.KAKAO_REST_API_KEY;
+    delete process.env.KAKAO_CLIENT_ID;
+    process.env.KAKAO_REST_API_KEY = "rest-api-key";
+
+    expect(kakaoConfig().clientId).toBe("rest-api-key");
+
+    if (clientId === undefined) delete process.env.KAKAO_CLIENT_ID;
+    else process.env.KAKAO_CLIENT_ID = clientId;
+    if (restApiKey === undefined) delete process.env.KAKAO_REST_API_KEY;
+    else process.env.KAKAO_REST_API_KEY = restApiKey;
   });
 });
 

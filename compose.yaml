@@ -7,7 +7,7 @@ services:
       NODE_ENV: production
       APP_BASE_URL: ${APP_BASE_URL:-https://civic-demo.devfor.link}
       SESSION_SECRET: ${SESSION_SECRET}
-      KAKAO_CLIENT_ID: ${KAKAO_CLIENT_ID}
+      KAKAO_REST_API_KEY: ${KAKAO_REST_API_KEY}
       KAKAO_CLIENT_SECRET: ${KAKAO_CLIENT_SECRET}
       KAKAO_REDIRECT_URI: ${KAKAO_REDIRECT_URI:-https://civic-demo.devfor.link/api/auth/kakao/callback}
       DATABASE_URL: postgresql://${DB_USER:-civic_opinion}:${DB_PASSWORD}@postgres:5432/${DB_NAME:-civic_opinion}

@@ -26,7 +26,8 @@
 
 | 변수 | 설명 |
 |---|---|
-| `KAKAO_CLIENT_ID` | 카카오 앱 REST API 키 |
+| `KAKAO_REST_API_KEY` | 카카오 앱 REST API 키 |
+| `KAKAO_CLIENT_ID` | 이전 배포 환경 호환용 별칭. `KAKAO_REST_API_KEY`가 우선 |
 | `KAKAO_CLIENT_SECRET` | 카카오 앱 client secret (보안 설정에서 활성화 필수) |
 | `KAKAO_REDIRECT_URI` | 콘솔 등록 URI와 정확히 일치해야 함 |
 
