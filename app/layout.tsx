@@ -3,6 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getSessionUserFromCookies } from "@/features/auth/session";
+import { getLatestManifestDay } from "@/features/aggregation/latest";
+import { query } from "@/server/db";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -25,6 +27,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const manifestDay = await getLatestManifestDay({ query }).catch(() => null);
   let user = null;
   try {
     user = await getSessionUserFromCookies();
@@ -135,14 +138,18 @@ export default async function RootLayout({
               <span>1인 1표 공공 의제 투표 검증</span>
             </div>
             <div className="flex items-center gap-4">
-              <a
-                href="/api/manifests/verify"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-civic spring underline underline-offset-2"
-              >
-                일별 무결성 증명
-              </a>
+              {manifestDay ? (
+                <a
+                  href={`/api/manifests/verify?day=${manifestDay}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-civic spring underline underline-offset-2"
+                >
+                  일별 무결성 증명
+                </a>
+              ) : (
+                <span title="생성된 일별 무결성 증명이 없습니다.">일별 무결성 증명 준비 중</span>
+              )}
               <span className="text-line">·</span>
               <span className="font-display tracking-wide">MVP v0.1</span>
             </div>

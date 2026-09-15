@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { query } from "@/server/db";
 import { getPost } from "@/features/posts/queries";
+import { getSessionUserFromCookies } from "@/features/auth/session";
+import { getSessionState } from "@/features/auth/sessionState";
 import { VoteButtons } from "./VoteButtons";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +23,7 @@ export default async function PostPage({
   const { postId } = await params;
   const post = await getPost({ query }, postId).catch(() => null);
   if (!post) notFound();
+  const session = await getSessionState(getSessionUserFromCookies);
 
   const catColor = CATEGORY_COLORS[post.category.slug] ?? {
     bg: "bg-slate-100",
@@ -93,6 +96,8 @@ export default async function PostPage({
             postId={post.id}
             initialAgree={post.agreeCount}
             initialDisagree={post.disagreeCount}
+            canVote={session.kind === "user"}
+            authUnavailable={session.kind === "unavailable"}
           />
         </section>
       </article>

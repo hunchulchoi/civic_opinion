@@ -8,10 +8,14 @@ export function VoteButtons({
   postId,
   initialAgree,
   initialDisagree,
+  canVote = true,
+  authUnavailable = false,
 }: {
   postId: string;
   initialAgree: number;
   initialDisagree: number;
+  canVote?: boolean;
+  authUnavailable?: boolean;
 }) {
   const [agree, setAgree] = useState(initialAgree);
   const [disagree, setDisagree] = useState(initialDisagree);
@@ -110,7 +114,8 @@ export function VoteButtons({
       ) : null}
 
       {/* Primary Vote Buttons */}
-      <div className="flex flex-wrap gap-4" role="group" aria-label="찬반 선택">
+      {canVote ? (
+      <div className="flex flex-wrap gap-4 max-[390px]:flex-col" role="group" aria-label="찬반 선택">
         <button
           type="button"
           onClick={() => cast("AGREE")}
@@ -157,6 +162,24 @@ export function VoteButtons({
           </span>
         </button>
       </div>
+      ) : (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-center">
+          <p className="text-sm font-bold text-amber-900">
+            {authUnavailable ? "로그인 상태를 확인할 수 없습니다." : "투표하려면 카카오 로그인이 필요합니다."}
+          </p>
+          <p className="mt-1 text-xs text-amber-800">
+            {authUnavailable ? "잠시 후 다시 시도해 주세요." : "로그인 후 찬성 또는 반대 의견을 남길 수 있습니다."}
+          </p>
+          {!authUnavailable ? (
+            <a
+              href={`/api/auth/kakao/start?returnTo=/posts/${postId}`}
+              className="mt-3 inline-flex rounded-lg bg-[#FEE500] px-3 py-2 text-xs font-bold text-[#191919] hover:brightness-95"
+            >
+              카카오 로그인
+            </a>
+          ) : null}
+        </div>
+      )}
 
       {/* Participation and Revoke Info */}
       <div className="flex items-center justify-between text-xs sm:text-sm pt-1">
