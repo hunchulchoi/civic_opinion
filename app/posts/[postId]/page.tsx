@@ -10,7 +10,7 @@ const CATEGORY_COLORS: Record<string, { bg: string; text: string; border: string
   election: { bg: "bg-blue-50", text: "text-blue-700", border: "border-blue-200" },
   realestate: { bg: "bg-amber-50", text: "text-amber-800", border: "border-amber-200" },
   welfare: { bg: "bg-emerald-50", text: "text-emerald-800", border: "border-emerald-200" },
-  local: { bg: "bg-purple-50", text: "text-purple-800", border: "border-purple-200" },
+  local: { bg: "bg-cyan-50", text: "text-cyan-800", border: "border-cyan-200" },
 };
 
 export default async function PostPage({
@@ -29,7 +29,7 @@ export default async function PostPage({
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Breadcrumb */}
       <nav aria-label="경로" className="flex items-center gap-2 text-xs font-semibold text-slate-400">
         <Link href="/" className="hover:text-slate-600 transition-colors">

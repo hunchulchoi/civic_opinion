@@ -23,170 +23,243 @@ export default async function Home({
   const totalAllPosts = sb.categories.reduce((sum, c) => sum + c.postCount, 0);
 
   return (
-    <div className="space-y-8">
-      {/* Hero Banner Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-slate-950 p-7 sm:p-10 text-white border border-slate-800/80 shadow-2xl shadow-slate-950/20">
-        <div className="relative z-10 max-w-3xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-slate-200 backdrop-blur-md border border-white/10 mb-4">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <span>공공 의제 실시간 집계</span>
+    <>
+      {/* Full-bleed Hero */}
+      <section className="relative overflow-hidden bg-[#0a1116] text-white min-h-[min(72dvh,640px)] flex items-end">
+        <div className="absolute inset-0 z-0" aria-hidden="true">
+          <div className="absolute inset-0 bg-[radial-gradient(900px_500px_at_15%_20%,rgba(15,118,110,0.35),transparent_55%),radial-gradient(700px_420px_at_85%_10%,rgba(100,116,139,0.25),transparent_50%),radial-gradient(600px_400px_at_70%_90%,rgba(15,118,110,0.18),transparent_45%)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a1116] via-[#0a1116]/40 to-transparent" />
+          <div className="absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-civic/20 blur-3xl pointer-events-none" />
+        </div>
+
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pb-14 pt-24 sm:pb-20 sm:pt-28">
+          <div className="max-w-2xl">
+            <p className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur-md border border-white/10 mb-5">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              </span>
+              실시간 집계 중
+            </p>
+
+            <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.12] text-white break-keep">
+              시민이 결정하는
+              <br className="hidden sm:block" /> 공공 의제 스코어보드
+            </h1>
+            <p className="mt-5 text-base sm:text-lg text-white/70 leading-relaxed max-w-xl break-keep">
+              카카오 1인 1계정으로 확인된 표만 집계합니다. 세대별 찬반 흐름을 바로 확인하세요.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href="/api/auth/kakao/start"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FEE500] px-8 py-4 text-lg font-bold text-[#191919] shadow-[0_18px_48px_-20px_rgba(15,118,110,0.28)] hover:brightness-95 hover:scale-[1.02] active:scale-[0.98] spring"
+              >
+                카카오로 참여하기
+              </a>
+              <a
+                href="#scoreboard"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-4 text-base font-semibold text-white hover:bg-white/10 active:scale-[0.98] spring"
+              >
+                집계 살펴보기
+              </a>
+            </div>
           </div>
+        </div>
+      </section>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white break-keep">
-            시민이 결정하는 공공 의제 스코어보드
-          </h1>
-          <p className="mt-3.5 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl break-keep">
-            카카오 1인 1계정 인증 원칙으로 조작 없는 시민 여론을 투명하게 수렴합니다.
-            연령대별 필터를 통해 세대별 찬반 시각과 여론 동향을 실시간으로 확인하세요.
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm text-slate-300">
-            <div className="flex items-center gap-2.5 rounded-xl bg-white/10 px-4 py-2.5 backdrop-blur-sm border border-white/10">
-              <span className="text-blue-400 font-black text-lg tabular-nums">{totalAllVotes.toLocaleString()}</span>
-              <span className="text-slate-400 text-xs">총 참여표</span>
-            </div>
-            <div className="flex items-center gap-2.5 rounded-xl bg-white/10 px-4 py-2.5 backdrop-blur-sm border border-white/10">
-              <span className="text-slate-200 font-black text-lg tabular-nums">{totalAllPosts.toLocaleString()}</span>
-              <span className="text-slate-400 text-xs">등록된 의제</span>
-            </div>
-            <p className="text-xs text-slate-400 ml-auto self-center tabular-nums">
-              기준시각 {new Date(sb.countedAt).toLocaleString("ko-KR")}
+      <div
+        id="scoreboard"
+        className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-16 md:py-24 space-y-16 md:space-y-24"
+      >
+        {/* Metrics strip */}
+        <section
+          aria-label="집계 요약"
+          className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 -mt-8 md:-mt-12 relative z-20"
+        >
+          <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] backdrop-blur">
+            <p className="text-xs font-semibold text-muted">총 참여표</p>
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-civic-600 tabular-nums tracking-tight">
+              {totalAllVotes.toLocaleString()}
             </p>
           </div>
-        </div>
+          <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] backdrop-blur">
+            <p className="text-xs font-semibold text-muted">등록 의제</p>
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-foreground tabular-nums tracking-tight">
+              {totalAllPosts.toLocaleString()}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] backdrop-blur">
+            <p className="text-xs font-semibold text-muted">카테고리</p>
+            <p className="mt-1 text-2xl sm:text-3xl font-black text-foreground tabular-nums tracking-tight">
+              {sb.categories.length}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] backdrop-blur col-span-2 md:col-span-1">
+            <p className="text-xs font-semibold text-muted">기준시각</p>
+            <p className="mt-1 text-sm sm:text-base font-semibold text-foreground tabular-nums leading-snug">
+              {new Date(sb.countedAt).toLocaleString("ko-KR")}
+            </p>
+          </div>
+        </section>
 
-        {/* Subtle Considered Ambient Light */}
-        <div className="absolute -right-20 -bottom-20 h-72 w-72 rounded-full bg-blue-600/10 blur-3xl pointer-events-none" />
-        <div className="absolute right-40 -top-20 h-64 w-64 rounded-full bg-slate-700/15 blur-3xl pointer-events-none" />
-      </section>
-
-      {/* Age Band Filter Bar */}
-      <section aria-labelledby="filter-heading" className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-          <h2 id="filter-heading" className="text-sm font-bold text-slate-900 flex items-center gap-2 break-keep">
-            <svg className="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-            </svg>
-            연령대별 여론 필터
-          </h2>
-          <span className="text-xs text-slate-500 break-keep">
-            {ageBand ? `${ageBand} 응답자 표만 집계 중` : "전체 연령대 통합 집계"}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap gap-2" role="group" aria-label="연령대 필터">
-          <FilterChip href="/" active={!ageBand} label="전체" />
-          {AGE_BANDS.map((b) => (
-            <FilterChip
-              key={b}
-              href={`/?ageBand=${encodeURIComponent(b)}`}
-              active={ageBand === b}
-              label={b}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* Visual Analytics Charts */}
-      <ScoreboardCharts categories={sb.categories} ageBand={ageBand} />
-
-      {/* Leaderboard Category Cards */}
-      <section aria-label="카테고리 순위 목록">
-        <ol className="space-y-4">
-          {sb.categories.map((c) => {
-            const agreePercent = c.totalCount > 0 ? Math.round((c.agreeCount / c.totalCount) * 100) : 50;
-            const disagreePercent = c.totalCount > 0 ? 100 - agreePercent : 50;
-
-            return (
-              <li
-                key={c.slug}
-                className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm hover:shadow-md hover:border-slate-300 hover:-translate-y-0.5 transition-all duration-300 ease-out"
+        {/* Age filter */}
+        <section aria-labelledby="filter-heading">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
+            <div className="max-w-md">
+              <h2
+                id="filter-heading"
+                className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight flex items-center gap-2 break-keep"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-start sm:items-center gap-4 min-w-0">
-                    {/* Rank Badge */}
-                    <div
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-black text-lg tabular-nums transition-transform group-hover:scale-105 ${
-                        c.rank === 1
-                          ? "bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-md shadow-amber-500/20"
-                          : c.rank === 2
-                          ? "bg-gradient-to-br from-slate-400 to-slate-600 text-white shadow-sm"
-                          : c.rank === 3
-                          ? "bg-gradient-to-br from-amber-700 to-amber-900 text-white shadow-sm"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
-                      aria-label={`순위 ${c.rank}`}
-                    >
-                      {c.rank}
-                    </div>
+                <svg className="h-7 w-7 text-civic" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                연령대별 여론
+              </h2>
+              <p className="mt-2 text-sm text-muted leading-relaxed">
+                세대 구간을 고르면 해당 응답자 표만 다시 집계합니다.
+              </p>
+            </div>
+            <span className="text-sm font-medium text-muted lg:text-right break-keep">
+              {ageBand ? `${ageBand} 응답자 표만 집계 중` : "전체 연령대 통합 집계"}
+            </span>
+          </div>
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="연령대 필터">
+            <FilterChip href="/" active={!ageBand} label="전체" />
+            {AGE_BANDS.map((b) => (
+              <FilterChip
+                key={b}
+                href={`/?ageBand=${encodeURIComponent(b)}`}
+                active={ageBand === b}
+                label={b}
+              />
+            ))}
+          </div>
+        </section>
+
+        <ScoreboardCharts categories={sb.categories} ageBand={ageBand} />
+
+        {/* Leaderboard */}
+        <section aria-label="카테고리 순위 목록" className="space-y-6">
+          <div className="max-w-lg">
+            <h2 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight break-keep">
+              카테고리 순위
+            </h2>
+            <p className="mt-2 text-sm text-muted leading-relaxed">
+              참여표 기준 상위 분야입니다. 카드를 누르면 의견 목록으로 이동합니다.
+            </p>
+          </div>
+
+          <ol className="space-y-5">
+            {sb.categories.map((c, index) => {
+              const agreePercent =
+                c.totalCount > 0 ? Math.round((c.agreeCount / c.totalCount) * 100) : 50;
+              const disagreePercent = c.totalCount > 0 ? 100 - agreePercent : 50;
+
+              return (
+                <li
+                  key={c.slug}
+                  className={`group relative overflow-hidden rounded-2xl border border-line/80 bg-white p-5 sm:p-7 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] hover:shadow-[0_18px_48px_-20px_rgba(15,118,110,0.28)] hover:border-civic/25 hover:-translate-y-0.5 spring ${
+                    index === 1 ? "sm:ml-6 lg:ml-12" : ""
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-start sm:items-center gap-4 min-w-0">
+                      <div
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-black text-lg tabular-nums spring group-hover:scale-105 ${
+                          c.rank === 1
+                            ? "bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-md shadow-amber-500/25"
+                            : c.rank === 2
+                              ? "bg-gradient-to-br from-slate-400 to-slate-600 text-white"
+                              : c.rank === 3
+                                ? "bg-gradient-to-br from-amber-700 to-amber-900 text-white"
+                                : "bg-line/70 text-foreground"
+                        }`}
+                        aria-label={`순위 ${c.rank}`}
+                      >
+                        {c.rank}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
                         <Link
                           href={`/posts?category=${c.slug}`}
-                          className="font-bold text-lg text-slate-900 group-hover:text-blue-600 transition-colors inline-flex items-center gap-1.5 break-keep"
+                          className="font-bold text-xl text-foreground group-hover:text-civic spring inline-flex items-center gap-1.5 break-keep"
                         >
                           {c.name}
-                          <svg className="h-4 w-4 text-slate-400 group-hover:translate-x-1 group-hover:text-blue-600 transition-all duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg
+                            className="h-4 w-4 text-muted group-hover:translate-x-1 group-hover:text-civic spring"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
                           </svg>
                         </Link>
+                        <p className="text-sm text-muted mt-1 tabular-nums break-keep">
+                          게시글 {c.postCount}개 · 참여 {c.totalCount}표
+                        </p>
                       </div>
-                      <p className="text-xs sm:text-sm text-slate-500 mt-1 tabular-nums break-keep">
-                        게시글 {c.postCount}개 · 참여 {c.totalCount}표
-                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 self-end sm:self-center text-xs sm:text-sm tabular-nums">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 font-bold text-blue-700 border border-blue-100">
+                        찬성 {c.agreeCount}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 font-bold text-red-700 border border-red-100">
+                        반대 {c.disagreeCount}
+                      </span>
                     </div>
                   </div>
 
-                  {/* Summary Metric Pills */}
-                  <div className="flex items-center gap-3 self-end sm:self-center text-xs sm:text-sm tabular-nums">
-                    <span className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-3 py-1.5 font-bold text-blue-700 border border-blue-100">
-                      <span className="h-2 w-2 rounded-full bg-blue-600" />
-                      찬성 {c.agreeCount}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-xl bg-red-50 px-3 py-1.5 font-bold text-red-700 border border-red-100">
-                      <span className="h-2 w-2 rounded-full bg-red-600" />
-                      반대 {c.disagreeCount}
-                    </span>
-                  </div>
-                </div>
+                  {c.totalCount > 0 ? (
+                    <div className="mt-5 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-semibold tabular-nums">
+                        <span className="text-blue-700">찬성 {agreePercent}%</span>
+                        <span className="text-red-700">반대 {disagreePercent}%</span>
+                      </div>
+                      <div className="h-3 w-full overflow-hidden rounded-lg bg-line/60 p-0.5 flex gap-1">
+                        <div
+                          className="h-full rounded-md bg-[#2563eb] transition-all duration-500"
+                          style={{ width: `${agreePercent}%` }}
+                        />
+                        <div
+                          className="h-full rounded-md bg-[#dc2626] transition-all duration-500"
+                          style={{ width: `${disagreePercent}%` }}
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-4 rounded-xl bg-background py-2.5 text-center text-xs text-muted break-keep">
+                      아직 집계된 투표가 없습니다. 첫 의견에 투표해 보세요.
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
 
-                {/* Visual Ratio Progress Bar */}
-                {c.totalCount > 0 ? (
-                  <div className="mt-5 space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-semibold tabular-nums">
-                      <span className="text-blue-700">
-                        찬성 {agreePercent}% ({c.agreeCount}표)
-                      </span>
-                      <span className="text-red-700">
-                        반대 {disagreePercent}% ({c.disagreeCount}표)
-                      </span>
-                    </div>
-                    <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100 p-0.5 flex gap-1">
-                      <div
-                        className="h-full rounded-full bg-blue-600 transition-all duration-500 shadow-sm"
-                        style={{ width: `${agreePercent}%` }}
-                      />
-                      <div
-                        className="h-full rounded-full bg-red-600 transition-all duration-500 shadow-sm"
-                        style={{ width: `${disagreePercent}%` }}
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mt-4 rounded-xl bg-slate-50 py-2.5 text-center text-xs text-slate-400 break-keep">
-                    아직 집계된 투표가 없습니다. 첫 의견에 투표해 보세요.
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-    </div>
+        {/* CTA band */}
+        <section className="relative overflow-hidden rounded-3xl bg-civic-700 text-white px-6 py-12 sm:px-12 sm:py-16 shadow-[0_18px_48px_-20px_rgba(15,118,110,0.28)]">
+          <div className="absolute -right-10 -top-10 h-56 w-56 rounded-full bg-white/10 blur-3xl pointer-events-none" />
+          <div className="relative z-10 max-w-xl">
+            <h2 className="text-3xl md:text-4xl font-black tracking-tight break-keep">
+              의견 하나면 집계에 반영됩니다
+            </h2>
+            <p className="mt-3 text-white/80 leading-relaxed break-keep">
+              카카오 로그인 후 관심 의제에 찬반을 남기면, 스코어보드에 즉시 반영됩니다.
+            </p>
+            <Link
+              href="/posts/new"
+              className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-8 py-4 text-lg font-bold text-civic-700 hover:scale-[1.02] active:scale-[0.98] spring"
+            >
+              의견 쓰기
+            </Link>
+          </div>
+        </section>
+      </div>
+    </>
   );
 }
 
@@ -203,10 +276,10 @@ function FilterChip({
     <Link
       href={href}
       aria-pressed={active}
-      className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 ease-out active:scale-[0.98] ${
+      className={`rounded-xl px-4 py-2 text-sm font-semibold spring active:scale-[0.98] ${
         active
-          ? "bg-slate-900 text-white shadow-sm ring-2 ring-slate-900/10 scale-102"
-          : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 hover:scale-[1.02] border border-slate-200/60"
+          ? "bg-[#121c23] text-white shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] ring-2 ring-[#121c23]/10"
+          : "bg-white text-muted hover:bg-line/50 hover:text-foreground hover:scale-[1.02] border border-line"
       }`}
     >
       {label}

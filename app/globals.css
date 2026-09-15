@@ -1,19 +1,23 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap");
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
+  --background: #f4f6f7;
+  --foreground: #121c23;
+  --muted: #7a8a94;
+  --line: #d1d9dd;
+  --civic: #0f766e;
+  --civic-hover: #0d6660;
+  --civic-bg: #f0faf8;
   --agree: #2563eb;
   --agree-hover: #1d4ed8;
   --agree-bg: #eff6ff;
   --disagree: #dc2626;
   --disagree-hover: #b91c1c;
   --disagree-bg: #fef2f2;
-  --accent: #0f172a;
-  --accent-hover: #1e293b;
+  --accent: #121c23;
+  --accent-hover: #1c2a33;
 }
 
 @theme inline {
@@ -21,6 +25,12 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-civic: var(--civic);
+  --color-civic-50: #f0faf8;
+  --color-civic-100: #d8f3ec;
+  --color-civic-500: #0f766e;
+  --color-civic-600: #0d6660;
+  --color-civic-700: #0a524d;
   --color-agree: var(--agree);
   --color-agree-hover: var(--agree-hover);
   --color-agree-bg: var(--agree-bg);
@@ -29,7 +39,8 @@
   --color-disagree-bg: var(--disagree-bg);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
-  --font-sans: "Pretendard Variable", Pretendard, var(--font-geist-sans), -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+  --font-sans: "Pretendard Variable", Pretendard, var(--font-geist-sans), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: Outfit, "Pretendard Variable", Pretendard, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -38,7 +49,10 @@ html {
 }
 
 body {
-  background-color: var(--background);
+  background:
+    radial-gradient(1200px 600px at 12% -10%, rgba(15, 118, 110, 0.08), transparent 55%),
+    radial-gradient(900px 500px at 92% 8%, rgba(28, 42, 51, 0.06), transparent 50%),
+    var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
@@ -52,12 +66,19 @@ h1, h2, h3, h4, h5, h6 {
   word-break: keep-all;
 }
 
+.font-display {
+  font-family: var(--font-display);
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-::selection {
-  background-color: #dbeafe;
-  color: #1e40af;
+.spring {
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+::selection {
+  background-color: #d8f3ec;
+  color: #0a524d;
+}

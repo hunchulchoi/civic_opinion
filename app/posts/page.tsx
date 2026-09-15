@@ -14,7 +14,7 @@ const CATEGORY_COLORS: Record<string, { bg: string; text: string; border: string
   election: { bg: "bg-blue-50", text: "text-blue-700", border: "border-blue-200" },
   realestate: { bg: "bg-amber-50", text: "text-amber-800", border: "border-amber-200" },
   welfare: { bg: "bg-emerald-50", text: "text-emerald-800", border: "border-emerald-200" },
-  local: { bg: "bg-purple-50", text: "text-purple-800", border: "border-purple-200" },
+  local: { bg: "bg-cyan-50", text: "text-cyan-800", border: "border-cyan-200" },
 };
 
 export default async function PostsPage({
@@ -52,11 +52,11 @@ export default async function PostsPage({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Top Header & Write CTA */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-5">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
             의견 목록
           </h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -65,7 +65,7 @@ export default async function PostsPage({
         </div>
         <Link
           href="/posts/new"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-blue-500/20 hover:bg-blue-700 active:scale-98 transition-all self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-civic-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-civic/20 hover:bg-civic-700 active:scale-[0.98] spring self-start sm:self-auto"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />

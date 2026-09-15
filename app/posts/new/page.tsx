@@ -13,7 +13,7 @@ export default async function NewPostPage() {
   const categories = await listCategories({ query });
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Breadcrumb */}
       <nav aria-label="경로" className="flex items-center gap-2 text-xs font-semibold text-slate-400">
         <Link href="/" className="hover:text-slate-600 transition-colors">

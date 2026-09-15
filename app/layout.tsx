@@ -37,35 +37,27 @@ export default async function RootLayout({
       lang="ko"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        <link
-          rel="stylesheet"
-          as="style"
-          crossOrigin="anonymous"
-          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
-        />
-      </head>
-      <body className="min-h-full flex flex-col bg-slate-50/50 text-slate-900 selection:bg-blue-100 selection:text-blue-900">
-        <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-md transition-all">
+      <body className="min-h-dvh flex flex-col text-foreground selection:bg-civic-100 selection:text-civic-700">
+        <header className="sticky top-0 z-40 border-b border-line/80 bg-white/80 backdrop-blur-xl">
           <nav
             aria-label="주요 메뉴"
-            className="mx-auto flex max-w-5xl items-center justify-between px-4 sm:px-6 py-3.5"
+            className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 py-3.5"
           >
-            <div className="flex items-center gap-6 sm:gap-8">
+            <div className="flex items-center gap-6 sm:gap-10">
               <Link href="/" className="flex items-center gap-2.5 group">
                 <Image
                   src="/brand/symbol.svg"
                   alt=""
                   width={36}
                   height={36}
-                  className="shrink-0 rounded-xl shadow-sm shadow-blue-500/20 transition-transform group-hover:scale-105"
+                  className="shrink-0 rounded-xl shadow-sm shadow-civic/20 spring group-hover:scale-105"
                 />
                 <div className="flex flex-col">
-                  <span className="font-extrabold tracking-tight text-lg leading-tight text-slate-900 group-hover:text-blue-600 transition-colors">
+                  <span className="font-extrabold tracking-tight text-lg leading-tight text-foreground group-hover:text-civic spring">
                     시민의견
                   </span>
-                  <span className="text-[10px] font-semibold text-slate-400 tracking-wider">
-                    CIVIC OPINION
+                  <span className="font-display text-[10px] font-semibold text-muted tracking-[0.18em] uppercase">
+                    Civic Opinion
                   </span>
                 </div>
               </Link>
@@ -73,19 +65,19 @@ export default async function RootLayout({
               <div className="hidden sm:flex items-center gap-1">
                 <Link
                   href="/"
-                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:bg-line/60 hover:text-foreground spring"
                 >
                   스코어보드
                 </Link>
                 <Link
                   href="/posts"
-                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:bg-line/60 hover:text-foreground spring"
                 >
                   의견 목록
                 </Link>
                 <Link
                   href="/posts/new"
-                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:bg-line/60 hover:text-foreground spring"
                 >
                   의견 쓰기
                 </Link>
@@ -95,7 +87,7 @@ export default async function RootLayout({
             <div className="flex items-center gap-3">
               <Link
                 href="/posts/new"
-                className="sm:hidden flex items-center justify-center rounded-lg bg-slate-100 p-2 text-slate-700 hover:bg-slate-200"
+                className="sm:hidden flex items-center justify-center rounded-lg bg-line/50 p-2 text-foreground hover:bg-line"
                 title="의견 쓰기"
               >
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -105,14 +97,14 @@ export default async function RootLayout({
 
               {user ? (
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/60">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/60">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     로그인 중
                   </span>
                   <form action="/api/auth/logout" method="POST">
                     <button
                       type="submit"
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                      className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-muted hover:bg-background hover:text-foreground spring"
                     >
                       로그아웃
                     </button>
@@ -121,7 +113,7 @@ export default async function RootLayout({
               ) : (
                 <a
                   href="/api/auth/kakao/start"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#FEE500] px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#191919] shadow-sm hover:brightness-95 active:scale-95 transition-all"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#FEE500] px-4 py-2 text-sm font-semibold text-[#191919] shadow-sm hover:brightness-95 hover:scale-[1.02] active:scale-[0.98] spring"
                 >
                   <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 3C6.477 3 2 6.477 2 10.77c0 2.76 1.83 5.18 4.606 6.556l-.94 3.493a.5.5 0 00.73.543l4.137-2.736c.477.054.966.084 1.467.084 5.523 0 10-3.477 10-7.77C22 6.477 17.523 3 12 3z" />
@@ -133,28 +125,26 @@ export default async function RootLayout({
           </nav>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 py-8">
-          {children}
-        </main>
+        <main className="w-full flex-1">{children}</main>
 
-        <footer className="mt-auto border-t border-slate-200 bg-white py-8 text-slate-500">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+        <footer className="mt-auto border-t border-line bg-white py-10 text-muted">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-              <span className="font-semibold text-slate-700">시민의견 플랫폼</span>
-              <span className="hidden sm:inline text-slate-300">|</span>
-              <span>1인 1표 공공 의제 투표 검증 시스템</span>
+              <span className="font-semibold text-foreground">시민의견</span>
+              <span className="hidden sm:inline text-line">|</span>
+              <span>1인 1표 공공 의제 투표 검증</span>
             </div>
-            <div className="flex items-center gap-4 text-slate-500">
+            <div className="flex items-center gap-4">
               <a
                 href="/api/manifests/verify"
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-blue-600 transition-colors underline"
+                className="hover:text-civic spring underline underline-offset-2"
               >
-                일별 무결성 증명 (Manifest)
+                일별 무결성 증명
               </a>
-              <span className="text-slate-300">·</span>
-              <span>MVP v0.1</span>
+              <span className="text-line">·</span>
+              <span className="font-display tracking-wide">MVP v0.1</span>
             </div>
           </div>
         </footer>
