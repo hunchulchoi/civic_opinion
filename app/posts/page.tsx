@@ -1,10 +1,21 @@
 import Link from "next/link";
 import { query } from "@/server/db";
-import { listPosts, listCategories } from "@/features/posts/queries";
+import {
+  listPosts,
+  listCategories,
+  hydratePostsByIds,
+  type PostListItem,
+} from "@/features/posts/queries";
+import { searchPostIds } from "@/features/posts/search";
+import { getSearchClient, searchConfig } from "@/server/opensearch";
+import { logEvent } from "@/server/log";
 import {
   listPostsSchema,
   decodeCursor,
   encodeCursor,
+  decodeSearchCursor,
+  encodeSearchCursor,
+  effectiveSort,
 } from "@/server/validation/list";
 import { EmptyState, ErrorState } from "@/components/ui";
 
@@ -31,20 +42,71 @@ export default async function PostsPage({
   if (!parsed.success) {
     return <ErrorState title="잘못된 목록 조건입니다" />;
   }
-  const offset = decodeCursor(parsed.data.cursor);
-  if (offset < 0) {
-    return <ErrorState title="잘못된 페이지 커서입니다" />;
-  }
+  const { category, ageBand, q } = parsed.data;
+  const sort = effectiveSort(parsed.data);
 
-  const [{ items, hasMore }, categories] = await Promise.all([
-    listPosts({ query }, parsed.data, offset),
-    listCategories({ query }),
-  ]);
-  const { category, ageBand, sort } = parsed.data;
+  let items: PostListItem[] = [];
+  let nextCursor: string | null = null;
+  let searchFailed = false;
+  let categories: Awaited<ReturnType<typeof listCategories>> = [];
+
+  if (q) {
+    const cfg = searchConfig();
+    const searchAfter = parsed.data.cursor
+      ? decodeSearchCursor(parsed.data.cursor, cfg.readAlias)
+      : undefined;
+    if (parsed.data.cursor && !searchAfter) {
+      return <ErrorState title="잘못된 페이지 커서입니다" />;
+    }
+    try {
+      const [result, cats] = await Promise.all([
+        searchPostIds(getSearchClient(), cfg.readAlias, {
+          q,
+          category,
+          sort: sort === "latest" ? "latest" : "relevance",
+          limit: parsed.data.limit,
+          searchAfter: searchAfter ?? undefined,
+        }),
+        listCategories({ query }),
+      ]);
+      categories = cats;
+      items = await hydratePostsByIds({ query }, result.ids, ageBand);
+      nextCursor = result.nextSort
+        ? encodeSearchCursor(cfg.readAlias, result.nextSort)
+        : null;
+    } catch (err) {
+      logEvent("error", "search_unavailable", {
+        path: "posts.page",
+        err: err instanceof Error ? err.message : String(err),
+      });
+      searchFailed = true;
+      categories = await listCategories({ query }).catch(() => []);
+    }
+  } else {
+    const offset = decodeCursor(parsed.data.cursor);
+    if (offset < 0) {
+      return <ErrorState title="잘못된 페이지 커서입니다" />;
+    }
+    const [list, cats] = await Promise.all([
+      listPosts({ query }, parsed.data, offset),
+      listCategories({ query }),
+    ]);
+    categories = cats;
+    items = list.items;
+    nextCursor = list.hasMore
+      ? encodeCursor(offset + parsed.data.limit)
+      : null;
+  }
 
   const qs = (patch: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
-    for (const [k, v] of Object.entries({ category, ageBand, sort, ...patch })) {
+    for (const [k, v] of Object.entries({
+      category,
+      ageBand,
+      q,
+      sort: q ? sort : parsed.data.sort,
+      ...patch,
+    })) {
       if (v) next.set(k, v);
     }
     const s = next.toString();
@@ -76,6 +138,36 @@ export default async function PostsPage({
 
       {/* Filter and Sort Bar */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+        {/* Search */}
+        <form action="/posts" method="get" className="flex gap-2" role="search">
+          {category ? <input type="hidden" name="category" value={category} /> : null}
+          {ageBand ? <input type="hidden" name="ageBand" value={ageBand} /> : null}
+          <input
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="제목·본문 검색 (2자 이상)"
+            aria-label="의견 검색"
+            minLength={2}
+            maxLength={100}
+            className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+          />
+          <button
+            type="submit"
+            className="shrink-0 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700 active:scale-[0.98] transition-all"
+          >
+            검색
+          </button>
+          {q ? (
+            <Link
+              href={qs({ q: undefined, cursor: undefined, sort: undefined })}
+              className="shrink-0 inline-flex items-center rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-500 hover:bg-slate-50"
+            >
+              초기화
+            </Link>
+          ) : null}
+        </form>
+
         {/* Categories */}
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="카테고리 필터">
           <span className="text-xs font-bold text-slate-400 mr-1">분야:</span>
@@ -109,6 +201,19 @@ export default async function PostsPage({
         {/* Sort Controls & Active Filters */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm">
           <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl" role="group" aria-label="정렬">
+            {q ? (
+              <Link
+                href={qs({ sort: "relevance", cursor: undefined })}
+                aria-current={sort === "relevance" ? "true" : undefined}
+                className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
+                  sort === "relevance"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-500 hover:text-slate-900"
+                }`}
+              >
+                관련도순
+              </Link>
+            ) : null}
             <Link
               href={qs({ sort: "latest", cursor: undefined })}
               aria-current={sort === "latest" ? "true" : undefined}
@@ -120,17 +225,19 @@ export default async function PostsPage({
             >
               최신순
             </Link>
-            <Link
-              href={qs({ sort: "popular", cursor: undefined })}
-              aria-current={sort === "popular" ? "true" : undefined}
-              className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
-                sort === "popular"
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-500 hover:text-slate-900"
-              }`}
-            >
-              참여순
-            </Link>
+            {!q ? (
+              <Link
+                href={qs({ sort: "popular", cursor: undefined })}
+                aria-current={sort === "popular" ? "true" : undefined}
+                className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
+                  sort === "popular"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-500 hover:text-slate-900"
+                }`}
+              >
+                참여순
+              </Link>
+            ) : null}
           </div>
 
           {ageBand ? (
@@ -143,11 +250,24 @@ export default async function PostsPage({
       </div>
 
       {/* Posts Feed */}
-      {items.length === 0 ? (
+      {searchFailed ? (
+        <div className="mt-8">
+          <ErrorState
+            title="검색 서비스를 사용할 수 없습니다"
+            detail="잠시 후 다시 시도해 주세요. 일반 목록은 정상적으로 볼 수 있습니다."
+          />
+        </div>
+      ) : items.length === 0 ? (
         <div className="mt-8">
           <EmptyState
-            title="조건에 맞는 의견이 없습니다"
-            hint="필터를 바꾸거나 첫 의견을 작성해 보세요."
+            title={
+              q ? `"${q}" 검색 결과가 없습니다` : "조건에 맞는 의견이 없습니다"
+            }
+            hint={
+              q
+                ? "다른 검색어를 입력하거나 필터를 바꿔 보세요."
+                : "필터를 바꾸거나 첫 의견을 작성해 보세요."
+            }
           />
         </div>
       ) : (
@@ -229,10 +349,10 @@ export default async function PostsPage({
       )}
 
       {/* Pagination */}
-      {hasMore ? (
+      {nextCursor ? (
         <div className="mt-8 text-center">
           <Link
-            href={qs({ cursor: encodeCursor(offset + parsed.data.limit) })}
+            href={qs({ cursor: nextCursor })}
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50 hover:border-slate-300 active:scale-98 transition-all"
           >
             다음 페이지

@@ -36,6 +36,8 @@ services:
       OPENSEARCH_USERNAME: ${OPENSEARCH_USERNAME:-}
       OPENSEARCH_PASSWORD: ${OPENSEARCH_PASSWORD:-}
       OPENSEARCH_INDEX: ${OPENSEARCH_INDEX:-civic-opinion}
+      OPENSEARCH_INDEX_POSTS: ${OPENSEARCH_INDEX_POSTS:-}
+      OPENSEARCH_REQUEST_TIMEOUT_MS: ${OPENSEARCH_REQUEST_TIMEOUT_MS:-1000}
       OPENSEARCH_ANALYZER: ${OPENSEARCH_ANALYZER:-nori}
     init: true
     restart: "no"
@@ -67,6 +69,27 @@ services:
       timeout: 5s
       retries: 3
       start_period: 40s
+
+  search-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["npx", "tsx", "scripts/search-worker.ts"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${DB_USER:-civic_opinion}:${DB_PASSWORD}@postgres:5432/${DB_NAME:-civic_opinion}
+      OPENSEARCH_URL: http://opensearch-nori:9200
+      OPENSEARCH_USERNAME: ${OPENSEARCH_USERNAME:-}
+      OPENSEARCH_PASSWORD: ${OPENSEARCH_PASSWORD:-}
+      OPENSEARCH_INDEX: ${OPENSEARCH_INDEX:-civic-opinion}
+      OPENSEARCH_REQUEST_TIMEOUT_MS: ${OPENSEARCH_REQUEST_TIMEOUT_MS:-5000}
+      SEARCH_WORKER_INTERVAL_MS: ${SEARCH_WORKER_INTERVAL_MS:-2000}
+      SEARCH_WORKER_BATCH_SIZE: ${SEARCH_WORKER_BATCH_SIZE:-100}
+    init: true
+    restart: unless-stopped
+    networks:
+      - postgres
+      - opensearch
 
 networks:
   traefik:

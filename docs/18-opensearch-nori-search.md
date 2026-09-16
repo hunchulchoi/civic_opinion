@@ -57,12 +57,17 @@ RUN /usr/share/opensearch/bin/opensearch-plugin \
 필수 환경변수:
 
 ```env
-OPENSEARCH_NODE=http://opensearch:9200
+OPENSEARCH_URL=http://opensearch:9200        # OPENSEARCH_NODE도 허용
 OPENSEARCH_USERNAME=
 OPENSEARCH_PASSWORD=
-OPENSEARCH_INDEX_POSTS=posts-read
+OPENSEARCH_INDEX=posts                     # 인덱스 접두사
+OPENSEARCH_INDEX_POSTS=                    # 지정 시 읽기 alias 직접 지정
 OPENSEARCH_REQUEST_TIMEOUT_MS=1000
+SEARCH_WORKER_INTERVAL_MS=2000
+SEARCH_WORKER_BATCH_SIZE=100
 ```
+
+인덱스 명명은 `${OPENSEARCH_INDEX}-posts-v{N}`(버전 인덱스), `${OPENSEARCH_INDEX}-posts-read`, `${OPENSEARCH_INDEX}-posts-write`(alias) 규칙을 따른다. `OPENSEARCH_INDEX=civic-opinion`이면 `civic-opinion-posts-v1`, `civic-opinion-posts-read`, `civic-opinion-posts-write`가 된다.
 
 비밀번호는 서버 환경변수로만 관리하고 `NEXT_PUBLIC_*`, 클라이언트 번들, 일반 로그에 포함하지 않는다.
 
@@ -148,12 +153,13 @@ OPENSEARCH_REQUEST_TIMEOUT_MS=1000
 }
 ```
 
-- 검색어는 공백 정리 후 2~100자로 제한한다.
+- 검색어는 공백 정리 후 2~100자로 제한한다. 빈 `q`는 검색 없음과 동일하게 처리한다.
 - 사용자 입력을 Query String Query 문법으로 직접 전달하지 않는다.
 - 관련도순은 `_score`, `created_at`, `post_id` 순으로 안정화한다.
 - 최신순은 `created_at`, `post_id` 순으로 정렬한다.
+- `q`와 `sort=popular` 조합은 투표 수가 인덱스에 없으므로 400으로 거부한다. `q` 없는 `sort=relevance`는 `latest`로 해석한다.
 - 다음 페이지는 마지막 hit의 `sort` 배열을 `search_after`에 전달한다.
-- cursor는 정렬값과 인덱스 버전을 담아 Base64 URL 형식으로 인코딩한다.
+- cursor는 정렬값과 인덱스 alias를 담아 Base64 URL 형식으로 인코딩한다. alias가 바뀐 cursor는 `INVALID_CURSOR`로 거부한다.
 
 ## 6. PostgreSQL 결합
 
@@ -194,29 +200,34 @@ CREATE INDEX idx_search_outbox_pending
   WHERE processed_at IS NULL;
 ```
 
+게시글 INSERT/UPDATE와 outbox 기록의 원자성은 DB 트리거 `posts_search_outbox()`(migration 0008)가 보장한다. 애플리케이션 경로뿐 아니라 운영 SQL로 `status`를 바꾸는 경우도 트리거가 잡아낸다. PUBLISHED 삽입·변경은 UPSERT, PUBLISHED→비공개 전환은 DELETE 이벤트가 기록된다.
+
 운영 방식:
 
-1. 게시글 INSERT/UPDATE와 outbox INSERT를 같은 DB 트랜잭션에서 처리한다.
+1. 게시글 INSERT/UPDATE와 outbox INSERT를 같은 DB 트랜잭션(트리거)에서 처리한다.
 2. 워커는 `FOR UPDATE SKIP LOCKED`로 처리할 이벤트를 선점한다.
-3. OpenSearch Bulk API로 UPSERT/DELETE를 반영한다.
-4. 성공하면 `processed_at`, 실패하면 `attempts`, `last_error`, `available_at`을 갱신한다.
-5. 최대 재시도 이후 이벤트는 경고 로그와 운영 알림 대상으로 남긴다.
-6. 게시글이 `HIDDEN` 또는 `DELETED`로 바뀌면 DELETE 이벤트를 기록한다.
+3. 같은 엔티티의 연속 이벤트는 최종 상태 하나로 압축한다. UPSERT 예정이던 글이 배치 시점에 비공개면 DELETE로 전환한다.
+4. OpenSearch Bulk API로 UPSERT/DELETE를 반영한다. 존재하지 않는 문서의 delete 404는 멱등 성공으로 처리한다.
+5. 성공하면 `processed_at`, 실패하면 `attempts`, `last_error`, `available_at`(지수 백오프, 최대 300초)을 갱신한다.
+6. 최대 재시도(10회) 초과 시 `processed_at`을 기록해 큐에서 제거하고 `search_outbox_dead` 오류 로그를 남긴다.
+7. 게시글이 `HIDDEN` 또는 `DELETED`로 바뀌면 DELETE 이벤트를 기록한다.
 
-Next.js 서버 프로세스 내부의 무한 루프로 워커를 실행하지 않는다. 별도 worker 컨테이너 또는 주기 작업으로 분리한다.
+Next.js 서버 프로세스 내부의 무한 루프로 워커를 실행하지 않는다. `scripts/search-worker.ts`를 별도 컨테이너(compose `search-worker` 서비스)로 실행하며, `--once` 플래그로 1회 처리도 가능하다.
 
 ## 8. 코드 변경 지점
 
 | 위치 | 역할 |
 |---|---|
-| `server/opensearch.ts` | 서버 전용 클라이언트, 인증, 타임아웃 |
-| `server/validation/list.ts` | `q`, 검색 정렬, cursor 검증 |
-| `features/posts/search.ts` | 검색 DSL 생성·hit/cursor 파싱 |
-| `features/posts/queries.ts` | ID hydration과 최신 투표 집계 |
+| `server/opensearch.ts` | 서버 전용 클라이언트, 인증, 타임아웃, 인덱스 매핑 상수 |
+| `server/validation/list.ts` | `q`, 검색 정렬, offset/search cursor 검증·인코딩 |
+| `features/posts/search.ts` | 검색 DSL 생성·hit/`search_after` 파싱 |
+| `features/posts/queries.ts` | ID hydration(`hydratePostsByIds`)과 최신 투표 집계 |
+| `features/posts/indexSync.ts` | outbox 배치 처리·이벤트 압축·재시도/백오프 |
 | `app/api/posts/route.ts` | `q` 유무에 따른 검색/일반 목록 분기 |
 | `app/posts/page.tsx` | 검색창·URL 복원·오류·빈 결과 UI |
-| `scripts/search-index.ts` | 인덱스 생성·alias·전체 backfill |
-| `scripts/search-worker.ts` | outbox 소비·Bulk API·재시도 |
+| `migrations/0008_search_outbox.sql` | outbox 테이블 + posts 트리거 |
+| `scripts/search-index.ts` | 인덱스 생성·alias·전체 backfill·건수 대조 |
+| `scripts/search-worker.ts` | outbox 소비 루프(compose `search-worker` 서비스) |
 
 Node.js 클라이언트는 `@opensearch-project/opensearch`를 사용하며 브라우저 코드에서 import하지 않는다.
 
@@ -279,11 +290,11 @@ OpenSearch 통합 테스트는 테스트 전용 컨테이너에 nori 설치 여�
 
 ## 12. 단계별 적용
 
-1. OpenSearch+nori 컨테이너와 health check
-2. 인덱스 생성·alias·backfill 스크립트
-3. 검색 validation·DSL·hydration 테스트와 API
-4. 목록/헤더 검색 UI와 URL 상태 복원
-5. outbox migration과 worker
-6. 장애·재색인·복구 검수
-7. 자동완성, 사용자 사전, 동의어 확장
+1. ~~OpenSearch+nori 컨테이너와 health check~~ — 완료 (opensearch 2.18.0 + analysis-nori)
+2. ~~인덱스 생성·alias·backfill 스크립트~~ — 완료 (`scripts/search-index.ts`, `civic-opinion-posts-v1` + read/write alias, 24건 backfill·건수 대조 통과)
+3. ~~검색 validation·DSL·hydration 테스트와 API~~ — 완료 (`GET /api/posts?q=`, 503 `SEARCH_UNAVAILABLE`, 400 `INVALID_CURSOR`)
+4. ~~목록/헤더 검색 UI와 URL 상태 복원~~ — 완료 (`/posts` 검색창, 관련도순·최신순 토글)
+5. ~~outbox migration과 worker~~ — 완료 (migration 0008 트리거, `scripts/search-worker.ts`, compose `search-worker`)
+6. 장애·재색인·복구 검수 — 부분 완료(503·재시도 테스트), 운영 시나리오 검수 필요
+7. 자동완성, 사용자 사전, 동의어 확장 — 미착수
 

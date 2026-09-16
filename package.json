@@ -10,9 +10,12 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "migrate": "tsx scripts/migrate.ts",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "search:index": "tsx scripts/search-index.ts",
+    "search:worker": "tsx scripts/search-worker.ts --once"
   },
   "dependencies": {
+    "@opensearch-project/opensearch": "^2.13.0",
     "next": "16.3.5",
     "pg": "^8.23.0",
     "react": "19.2.8",

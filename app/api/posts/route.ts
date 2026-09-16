@@ -6,8 +6,13 @@ import {
   listPostsSchema,
   decodeCursor,
   encodeCursor,
+  decodeSearchCursor,
+  encodeSearchCursor,
+  effectiveSort,
 } from "@/server/validation/list";
-import { listPosts } from "@/features/posts/queries";
+import { listPosts, hydratePostsByIds } from "@/features/posts/queries";
+import { searchPostIds } from "@/features/posts/search";
+import { getSearchClient, searchConfig } from "@/server/opensearch";
 import { checkRateLimit } from "@/server/rateLimit";
 import { logEvent } from "@/server/log";
 
@@ -24,6 +29,48 @@ export async function GET(req: NextRequest) {
       { status: 400 },
     );
   }
+  const { q } = parsed.data;
+  if (q) {
+    const cfg = searchConfig();
+    const searchAfter = parsed.data.cursor
+      ? decodeSearchCursor(parsed.data.cursor, cfg.readAlias)
+      : undefined;
+    if (parsed.data.cursor && !searchAfter) {
+      return Response.json({ error: "INVALID_CURSOR" }, { status: 400 });
+    }
+    let result: Awaited<ReturnType<typeof searchPostIds>>;
+    try {
+      result = await searchPostIds(getSearchClient(), cfg.readAlias, {
+        q,
+        category: parsed.data.category,
+        sort: effectiveSort(parsed.data) === "latest" ? "latest" : "relevance",
+        limit: parsed.data.limit,
+        searchAfter: searchAfter ?? undefined,
+      });
+    } catch (err) {
+      logEvent("error", "search_unavailable", {
+        path: "posts.search",
+        err: err instanceof Error ? err.message : String(err),
+      });
+      return Response.json(
+        { error: "SEARCH_UNAVAILABLE" },
+        { status: 503 },
+      );
+    }
+    const items = await hydratePostsByIds(
+      { query },
+      result.ids,
+      parsed.data.ageBand,
+    );
+    return Response.json({
+      items,
+      nextCursor: result.nextSort
+        ? encodeSearchCursor(cfg.readAlias, result.nextSort)
+        : null,
+      countedAt: new Date().toISOString(),
+    });
+  }
+
   const offset = decodeCursor(parsed.data.cursor);
   if (offset < 0) {
     return Response.json({ error: "INVALID_CURSOR" }, { status: 400 });
