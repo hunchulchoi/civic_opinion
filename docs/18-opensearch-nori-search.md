@@ -300,5 +300,5 @@ OpenSearch 통합 테스트는 테스트 전용 컨테이너에 nori 설치 여�
 4. ~~목록/헤더 검색 UI와 URL 상태 복원~~ — 완료 (`/posts` 검색창, 관련도순·최신순 토글)
 5. ~~outbox migration과 worker~~ — 완료 (migration 0008 트리거, `scripts/search-worker.ts`, compose `search-worker`)
 6. 장애·재색인·복구 검수 — 부분 완료(503·재시도 테스트), 운영 시나리오 검수 필요
-7. 자동완성, 사용자 사전, 동의어 확장 — 미착수
+7. 자동완성, 사용자 사전, 동의어 확장 — 자동완성·결과 하이라이트 완료(`docs/19-search-autocomplete-highlight.md`), 사용자 사전·동의어 미착수
 
