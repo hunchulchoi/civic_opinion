@@ -60,7 +60,7 @@ export default async function RootLayout({
                   <span className="font-extrabold tracking-tight text-lg leading-tight text-foreground group-hover:text-civic spring">
                     시민의견
                   </span>
-                  <span className="font-display text-[10px] font-semibold text-muted tracking-[0.18em] uppercase">
+                  <span className="font-display text-[10px] font-semibold text-foreground/60 tracking-[0.18em] uppercase">
                     Civic Opinion
                   </span>
                 </div>
@@ -69,19 +69,19 @@ export default async function RootLayout({
               <div className="hidden sm:flex items-center gap-1">
                 <Link
                   href="/"
-                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:bg-line/60 hover:text-foreground spring"
+                  className="rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-line/60 hover:text-foreground spring"
                 >
                   스코어보드
                 </Link>
                 <Link
                   href="/posts"
-                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:bg-line/60 hover:text-foreground spring"
+                  className="rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-line/60 hover:text-foreground spring"
                 >
                   의견 목록
                 </Link>
                 <Link
                   href="/posts/new"
-                  className="rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:bg-line/60 hover:text-foreground spring"
+                  className="rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-line/60 hover:text-foreground spring"
                 >
                   의견 쓰기
                 </Link>
@@ -115,7 +115,7 @@ export default async function RootLayout({
                   <form action="/api/auth/logout" method="POST">
                     <button
                       type="submit"
-                      className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-muted hover:bg-background hover:text-foreground spring"
+                      className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-background hover:text-foreground spring"
                     >
                       로그아웃
                     </button>
