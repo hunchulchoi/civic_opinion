@@ -23,6 +23,10 @@ export function splitHighlight(fragment: string): HighlightSegment[] {
   return segments;
 }
 
+export function normalizeFragment(fragment: string): string {
+  return fragment.trim().replace(/^[…\s]+|[…\s]+$/g, "");
+}
+
 export function HighlightedText({ fragment }: { fragment: string }) {
   return splitHighlight(fragment).map((s, i) =>
     s.mark ? (

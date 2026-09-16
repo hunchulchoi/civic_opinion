@@ -67,6 +67,12 @@ export function buildSearchQuery(
   return body;
 }
 
+// fragment는 <mark>/<\/mark> 구분자 외 태그를 제거해 내려준다.
+// API 소비자가 innerHTML로 렌더해도 사용자 입력 태그가 살아남지 않도록 한다.
+function sanitizeFragment(f: string): string {
+  return f.replace(/<(?!\/?mark>)[^<>]*>/g, "");
+}
+
 export async function searchPostIds(
   client: PostSearchClient,
   index: string,
@@ -87,8 +93,8 @@ export async function searchPostIds(
   for (const h of page) {
     if (h.highlight) {
       highlights[h._id] = {
-        title: h.highlight.title,
-        body: h.highlight.body,
+        title: h.highlight.title?.map(sanitizeFragment),
+        body: h.highlight.body?.map(sanitizeFragment),
       };
     }
   }

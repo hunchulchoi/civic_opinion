@@ -5,6 +5,18 @@ import { useEffect, useId, useRef, useState } from "react";
 const DEBOUNCE_MS = 180;
 const MIN_LEN = 2;
 
+interface SuggestionResult {
+  q: string;
+  items: string[];
+}
+
+export function visibleSuggestions(
+  result: SuggestionResult,
+  input: string,
+): string[] {
+  return result.q === input.trim() ? result.items : [];
+}
+
 export function SearchCombobox({
   defaultValue = "",
   category,
@@ -28,9 +40,19 @@ export function SearchCombobox({
   const abortRef = useRef<AbortController | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [value, setValue] = useState(defaultValue);
-  const [items, setItems] = useState<string[]>([]);
+  const [sug, setSug] = useState<SuggestionResult>({ q: "", items: [] });
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const items = visibleSuggestions(sug, value);
+
+  // 상위 검색 조건(초기화 링크 등) 변경 시 입력값 동기화 — 렌더 중 조정 패턴
+  const [prevDefault, setPrevDefault] = useState(defaultValue);
+  if (prevDefault !== defaultValue) {
+    setPrevDefault(defaultValue);
+    setValue(defaultValue);
+    setSug({ q: defaultValue.trim(), items: [] });
+    setActive(-1);
+  }
 
   useEffect(
     () => () => {
@@ -42,33 +64,39 @@ export function SearchCombobox({
 
   function load(q: string) {
     abortRef.current?.abort();
-    if (q.trim().length < MIN_LEN) {
-      setItems([]);
+    const trimmed = q.trim();
+    if (trimmed.length < MIN_LEN) {
+      setSug({ q: trimmed, items: [] });
       setOpen(false);
       setActive(-1);
       return;
     }
     const ctrl = new AbortController();
     abortRef.current = ctrl;
-    const params = new URLSearchParams({ q: q.trim() });
+    const params = new URLSearchParams({ q: trimmed });
     if (category) params.set("category", category);
     fetch(`/api/search/suggest?${params}`, { signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : { suggestions: [] }))
       .then((d: { suggestions?: string[] }) => {
         const list = Array.isArray(d.suggestions) ? d.suggestions : [];
-        setItems(list);
+        // 응답이 온 query를 함께 저장해 늦게 도착한 stale 응답을 무시한다
+        setSug({ q: trimmed, items: list });
         setOpen(list.length > 0);
         setActive(-1);
       })
-      .catch(() => {
-        /* 중단·네트워크 오류는 추천만 닫는다 */
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        // 네트워크 오류는 추천만 닫고 입력은 그대로 둔다
+        setSug({ q: trimmed, items: [] });
+        setOpen(false);
+        setActive(-1);
       });
   }
 
   function choose(s: string) {
     abortRef.current?.abort();
     if (timerRef.current) clearTimeout(timerRef.current);
-    setItems([]);
+    setSug({ q: s, items: [] });
     setOpen(false);
     setActive(-1);
     setValue(s);
@@ -139,7 +167,11 @@ export function SearchCombobox({
         }}
         onKeyDown={handleKeyDown}
         onFocus={() => {
-          if (items.length) setOpen(true);
+          if (items.length) {
+            setOpen(true);
+          } else if (sug.q !== value.trim() && value.trim().length >= MIN_LEN) {
+            load(value);
+          }
         }}
         placeholder={placeholder}
         aria-label={ariaLabel}

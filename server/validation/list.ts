@@ -75,6 +75,7 @@ export function decodeCursor(cursor: string | undefined): number {
 export interface SearchCursorCtx {
   q: string;
   category?: string;
+  ageBand?: string;
   sort: "relevance" | "latest";
 }
 
@@ -88,7 +89,9 @@ function cursorSecret(): string {
 
 function ctxHash(ctx: SearchCursorCtx): string {
   return createHash("sha256")
-    .update(JSON.stringify([ctx.q, ctx.category ?? "", ctx.sort]))
+    .update(
+      JSON.stringify([ctx.q, ctx.category ?? "", ctx.ageBand ?? "", ctx.sort]),
+    )
     .digest("hex")
     .slice(0, 16);
 }

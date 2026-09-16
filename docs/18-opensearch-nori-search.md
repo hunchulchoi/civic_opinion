@@ -243,7 +243,7 @@ Node.js 클라이언트는 `@opensearch-project/opensearch`를 사용하며 브�
 GET /api/posts?q=청년+주거&category=welfare&sort=relevance&limit=20
 ```
 
-응답은 기존 목록 형태를 유지한다.
+응답은 기존 목록 형태를 유지한다. 검색(`q`)일 때 item에 `highlight: { title?: string[], body?: string[] } | null`이 추가된다. fragment는 `<mark>`/`</mark>` 구분자만 남긴 텍스트이며, innerHTML로 렌더하지 말고 텍스트로 처리한 뒤 구분자 구간만 강조한다(`docs/19`).
 
 ```json
 {

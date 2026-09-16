@@ -95,6 +95,16 @@ describe("search cursor 서명·검증", () => {
     ).toBeNull();
   });
 
+  it("ageBand가 다른 cursor 재사용 거부", () => {
+    const withAge = { ...ctx, ageBand: "20s" };
+    const c = encodeSearchCursor("posts-read", [1, 2], withAge);
+    expect(decodeSearchCursor(c, "posts-read", withAge)).toEqual([1, 2]);
+    expect(
+      decodeSearchCursor(c, "posts-read", { ...withAge, ageBand: "30s" }),
+    ).toBeNull();
+    expect(decodeSearchCursor(c, "posts-read", ctx)).toBeNull();
+  });
+
   it("인덱스 불일치·손상·형식 오류 → null", () => {
     const c = encodeSearchCursor("posts-read", [1, 2], ctx);
     expect(decodeSearchCursor(c, "posts-v2-read", ctx)).toBeNull();

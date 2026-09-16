@@ -108,4 +108,26 @@ describe("GET /api/search/suggest", () => {
     expect(res.status).toBe(429);
     expect(res.body.error).toBe("RATE_LIMITED");
   });
+
+  it("X-Forwarded-For 마지막 항목(신뢰 프록시 체인 말단)을 식별자로 사용", async () => {
+    process.env.SUGGEST_RATE_LIMIT = "1";
+    const withXff = (xff: string) =>
+      suggestGet(
+        new NextRequest("http://localhost:3000/api/search/suggest?q=주거", {
+          headers: { "x-forwarded-for": xff },
+        }),
+      );
+    // 클라이언트가 앞부분을 조작해도 프록시가 붙인 마지막 항목 기준으로 묶인다
+    expect((await withXff("1.1.1.1, 9.9.9.9")).status).toBe(200);
+    expect((await withXff("2.2.2.2, 9.9.9.9")).status).toBe(429);
+    // 다른 말단 IP는 별도 버킷
+    expect((await withXff("1.1.1.1, 8.8.8.8")).status).toBe(200);
+  });
+
+  it("SUGGEST_RATE_LIMIT가 비정상 값이면 기본 30으로 제한", async () => {
+    process.env.SUGGEST_RATE_LIMIT = "abc";
+    let last = 0;
+    for (let i = 0; i < 31; i++) last = (await getJson("q=주거")).status;
+    expect(last).toBe(429);
+  });
 });

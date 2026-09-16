@@ -128,6 +128,35 @@ describe("searchPostIds", () => {
     expect(r.highlights.p2).toBeUndefined();
   });
 
+  it("highlight fragment에서 <mark> 외 태그는 제거된다", async () => {
+    const client = {
+      async search() {
+        return {
+          body: {
+            hits: {
+              hits: [
+                {
+                  _id: "p1",
+                  sort: [2, 100, "p1"],
+                  highlight: {
+                    title: [
+                      '<img src=x onerror="alert(1)"><mark>선거</mark> <b>강조</b>',
+                    ],
+                    body: ["<script>alert(1)</script>본문 <mark>선거</mark>"],
+                  },
+                },
+              ],
+            },
+          },
+        };
+      },
+    } as unknown as PostSearchClient;
+    const r = await searchPostIds(client, "posts-read", { ...base, limit: 1 });
+    expect(r.highlights.p1.title).toEqual(["<mark>선거</mark> 강조"]);
+    // 태그는 제거되고 태그 안 텍스트는 무력한 문자열로 남는다
+    expect(r.highlights.p1.body).toEqual(["alert(1)본문 <mark>선거</mark>"]);
+  });
+
   it("limit+1 hit면 다음 페이지 cursor는 limit번째 hit의 sort", async () => {
     const client = fakeClient([
       { _id: "p1", sort: [3, 100, "p1"] },

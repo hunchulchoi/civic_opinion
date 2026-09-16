@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   splitHighlight,
+  normalizeFragment,
   HighlightedText,
 } from "@/components/HighlightedText";
 
@@ -45,6 +46,21 @@ describe("splitHighlight", () => {
 
   it("빈 문자열은 빈 배열", () => {
     expect(splitHighlight("")).toEqual([]);
+  });
+});
+
+describe("normalizeFragment", () => {
+  it("양끝 공백·말줄임표를 제거해 구분자 중복을 방지", () => {
+    expect(normalizeFragment("  …<mark>선거</mark>일 유급휴일…  ")).toBe(
+      "<mark>선거</mark>일 유급휴일",
+    );
+    expect(normalizeFragment("…… 앞뒤 ……")).toBe("앞뒤");
+    expect(normalizeFragment("그대로")).toBe("그대로");
+  });
+
+  it("중간의 말줄임표는 유지, 공백만이면 빈 문자열", () => {
+    expect(normalizeFragment("가…나")).toBe("가…나");
+    expect(normalizeFragment("   ")).toBe("");
   });
 });
 

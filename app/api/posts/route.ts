@@ -35,6 +35,7 @@ export async function GET(req: NextRequest) {
     const ctx = {
       q,
       category: parsed.data.category,
+      ageBand: parsed.data.ageBand,
       sort: effectiveSort(parsed.data) === "latest" ? ("latest" as const) : ("relevance" as const),
     };
     const searchAfter = parsed.data.cursor

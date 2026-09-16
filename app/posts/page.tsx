@@ -19,7 +19,7 @@ import {
 } from "@/server/validation/list";
 import { EmptyState, ErrorState } from "@/components/ui";
 import { PostSearchForm } from "@/components/PostSearchForm";
-import { HighlightedText } from "@/components/HighlightedText";
+import { HighlightedText, normalizeFragment } from "@/components/HighlightedText";
 
 export const dynamic = "force-dynamic";
 
@@ -65,6 +65,7 @@ export default async function PostsPage({
     const ctx = {
       q,
       category,
+      ageBand,
       sort: sort === "latest" ? ("latest" as const) : ("relevance" as const),
     };
     const searchAfter = parsed.data.cursor
@@ -312,12 +313,15 @@ export default async function PostsPage({
 
                   {q && highlights[p.id]?.body?.length ? (
                     <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">
-                      {highlights[p.id].body!.map((frag, i) => (
-                        <span key={i}>
-                          {i > 0 ? " … " : null}
-                          <HighlightedText fragment={frag} />
-                        </span>
-                      ))}
+                      {highlights[p.id]
+                        .body!.map(normalizeFragment)
+                        .filter(Boolean)
+                        .map((frag, i) => (
+                          <span key={i}>
+                            {i > 0 ? " … " : null}
+                            <HighlightedText fragment={frag} />
+                          </span>
+                        ))}
                     </p>
                   ) : null}
 
