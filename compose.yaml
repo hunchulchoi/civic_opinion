@@ -30,12 +30,20 @@ services:
       AWS_ENDPOINT: http://minio:9000
       AWS_S3_BUCKET: ${AWS_S3_BUCKET:-civic-opinion}
       AWS_S3_FORCE_PATH_STYLE: ${AWS_S3_FORCE_PATH_STYLE:-true}
+      OPENSEARCH_URL: http://opensearch-nori:9200
+      OPENSEARCH_HOST: opensearch-nori
+      OPENSEARCH_PORT: "9200"
+      OPENSEARCH_USERNAME: ${OPENSEARCH_USERNAME:-}
+      OPENSEARCH_PASSWORD: ${OPENSEARCH_PASSWORD:-}
+      OPENSEARCH_INDEX: ${OPENSEARCH_INDEX:-civic-opinion}
+      OPENSEARCH_ANALYZER: ${OPENSEARCH_ANALYZER:-nori}
     init: true
     restart: "no"
     networks:
       - traefik
       - postgres
       - minio
+      - opensearch
     labels:
       sablier.enable: "true"
       sablier.group: civic-demo
@@ -70,3 +78,6 @@ networks:
   minio:
     external: true
     name: ${MINIO_NETWORK:-minio_default}
+  opensearch:
+    external: true
+    name: ${OPENSEARCH_NETWORK:-opensearch_opensearch-net}
