@@ -6,7 +6,7 @@ import {
   hydratePostsByIds,
   type PostListItem,
 } from "@/features/posts/queries";
-import { searchPostIds } from "@/features/posts/search";
+import { searchPostIds, type SearchHighlight } from "@/features/posts/search";
 import { getSearchClient, searchConfig } from "@/server/opensearch";
 import { logEvent } from "@/server/log";
 import {
@@ -19,6 +19,7 @@ import {
 } from "@/server/validation/list";
 import { EmptyState, ErrorState } from "@/components/ui";
 import { PostSearchForm } from "@/components/PostSearchForm";
+import { HighlightedText } from "@/components/HighlightedText";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,7 @@ export default async function PostsPage({
   let items: PostListItem[] = [];
   let nextCursor: string | null = null;
   let searchFailed = false;
+  let highlights: Record<string, SearchHighlight> = {};
   let categories: Awaited<ReturnType<typeof listCategories>> = [];
 
   if (q) {
@@ -94,6 +96,7 @@ export default async function PostsPage({
     if (result) {
       // PostgreSQL hydration은 검색 실패와 구분해 그대로 전파한다.
       items = await hydratePostsByIds({ query }, result.ids, ageBand);
+      highlights = result.highlights;
       nextCursor = result.nextSort
         ? encodeSearchCursor(cfg.readAlias, result.nextSort, ctx)
         : null;
@@ -300,8 +303,23 @@ export default async function PostsPage({
                   </div>
 
                   <h2 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug">
-                    {p.title}
+                    {q && highlights[p.id]?.title?.length ? (
+                      <HighlightedText fragment={highlights[p.id].title![0]} />
+                    ) : (
+                      p.title
+                    )}
                   </h2>
+
+                  {q && highlights[p.id]?.body?.length ? (
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                      {highlights[p.id].body!.map((frag, i) => (
+                        <span key={i}>
+                          {i > 0 ? " … " : null}
+                          <HighlightedText fragment={frag} />
+                        </span>
+                      ))}
+                    </p>
+                  ) : null}
 
                   {/* Vote Metric Bar */}
                   <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">

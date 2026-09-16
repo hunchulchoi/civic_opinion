@@ -107,6 +107,31 @@ runIfDb("GET /api/posts?q= 검색 (integration, OS mock)", () => {
     });
   });
 
+  it("hit의 highlight fragment가 응답 item에 그대로 전달된다", async () => {
+    await freshDb(async () => {
+      osState.hits = [
+        {
+          _id: P1,
+          sort: [5.1, 1757000000000, P1],
+          highlight: {
+            title: ["<mark>선거</mark> 관련 의견"],
+            body: ["…<mark>선거</mark>일 유급휴일…"],
+          },
+        } as { _id: string; sort?: unknown[] },
+        { _id: P2, sort: [4.9, 1756000000000, P2] },
+      ];
+      const { status, body } = await listJson("q=" + encodeURIComponent("선거"));
+      expect(status).toBe(200);
+      const p1 = body.items.find((i: { id: string }) => i.id === P1);
+      expect(p1.highlight).toEqual({
+        title: ["<mark>선거</mark> 관련 의견"],
+        body: ["…<mark>선거</mark>일 유급휴일…"],
+      });
+      const p2 = body.items.find((i: { id: string }) => i.id === P2);
+      expect(p2.highlight).toBeNull();
+    });
+  });
+
   it("stale hit(HIDDEN P5)·존재하지 않는 ID는 최종 응답에서 제거", async () => {
     await freshDb(async () => {
       osState.hits = [

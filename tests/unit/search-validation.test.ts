@@ -5,6 +5,7 @@ import {
   effectiveSort,
   encodeSearchCursor,
   decodeSearchCursor,
+  suggestQuerySchema,
   type SearchCursorCtx,
 } from "@/server/validation/list";
 
@@ -46,6 +47,31 @@ describe("listPostsSchema q·sort 검증", () => {
   it("q 없이 sort=relevance면 latest로 해석", () => {
     const p = listPostsSchema.parse({ sort: "relevance" });
     expect(effectiveSort(p)).toBe("latest");
+  });
+});
+
+describe("suggestQuerySchema", () => {
+  it("q 필수 2~100자, 공백 정리, limit 기본 8", () => {
+    const p = suggestQuerySchema.parse({ q: "  청년 주  " });
+    expect(p.q).toBe("청년 주");
+    expect(p.limit).toBe(8);
+    expect(p.category).toBeUndefined();
+  });
+
+  it("category·limit 허용, limit 상한 10", () => {
+    const p = suggestQuerySchema.parse({
+      q: "주거",
+      category: "welfare",
+      limit: "5",
+    });
+    expect(p).toMatchObject({ q: "주거", category: "welfare", limit: 5 });
+    expect(suggestQuerySchema.safeParse({ q: "주거", limit: "11" }).success).toBe(false);
+  });
+
+  it("q 누락·1자·공백만 → 실패", () => {
+    expect(suggestQuerySchema.safeParse({}).success).toBe(false);
+    expect(suggestQuerySchema.safeParse({ q: "a" }).success).toBe(false);
+    expect(suggestQuerySchema.safeParse({ q: "   " }).success).toBe(false);
   });
 });
 

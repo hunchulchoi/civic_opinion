@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SearchCombobox } from "@/components/SearchCombobox";
 
 export function PostSearchForm({
   q,
@@ -17,15 +18,11 @@ export function PostSearchForm({
         <input type="hidden" name="category" value={category} />
       ) : null}
       {ageBand ? <input type="hidden" name="ageBand" value={ageBand} /> : null}
-      <input
-        type="search"
-        name="q"
+      <SearchCombobox
         defaultValue={q}
-        placeholder="제목·본문 검색 (2자 이상)"
-        aria-label="의견 검색"
-        minLength={2}
-        maxLength={100}
-        className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+        category={category}
+        className="min-w-0 flex-1"
+        inputClassName="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
       />
       <button
         type="submit"

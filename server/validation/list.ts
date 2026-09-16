@@ -34,6 +34,22 @@ export const listPostsSchema = z
 
 export type ListPostsParams = z.infer<typeof listPostsSchema>;
 
+export const SUGGEST_LIMIT_DEFAULT = 8;
+export const SUGGEST_LIMIT_MAX = 10;
+
+export const suggestQuerySchema = z.object({
+  q: z.string().trim().min(SEARCH_Q_MIN).max(SEARCH_Q_MAX),
+  category: z.string().min(1).max(64).optional(),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(SUGGEST_LIMIT_MAX)
+    .default(SUGGEST_LIMIT_DEFAULT),
+});
+
+export type SuggestQuery = z.infer<typeof suggestQuerySchema>;
+
 export function effectiveSort(
   p: Pick<ListPostsParams, "q" | "sort">,
 ): "latest" | "popular" | "relevance" {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getSessionUserFromCookies } from "@/features/auth/session";
+import { SearchCombobox } from "@/components/SearchCombobox";
 import { getLatestManifestDay } from "@/features/aggregation/latest";
 import { query } from "@/server/db";
 import "./globals.css";
@@ -85,14 +86,10 @@ export default async function RootLayout({
                   의견 쓰기
                 </Link>
                 <form action="/posts" method="get" role="search" className="hidden md:block">
-                  <input
-                    type="search"
-                    name="q"
+                  <SearchCombobox
                     placeholder="의견 검색"
-                    aria-label="의견 검색"
-                    minLength={2}
-                    maxLength={100}
-                    className="w-40 lg:w-52 rounded-lg border border-line bg-background/60 px-3 py-1.5 text-sm text-foreground placeholder:text-muted focus:border-civic-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-civic-100 transition-all"
+                    className="w-40 lg:w-52"
+                    inputClassName="w-full rounded-lg border border-line bg-background/60 px-3 py-1.5 text-sm text-foreground placeholder:text-muted focus:border-civic-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-civic-100 transition-all"
                   />
                 </form>
               </div>

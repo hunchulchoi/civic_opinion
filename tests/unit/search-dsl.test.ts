@@ -58,6 +58,25 @@ describe("buildSearchQuery", () => {
     }) as { search_after: unknown[] };
     expect(body.search_after).toEqual([1.5, 123, "p-9"]);
   });
+
+  it("title·body에 <mark> 하이라이트 요청 포함", () => {
+    const body = buildSearchQuery({ ...base }) as {
+      highlight: {
+        pre_tags: string[];
+        post_tags: string[];
+        fields: Record<string, unknown>;
+      };
+    };
+    expect(body.highlight.pre_tags).toEqual(["<mark>"]);
+    expect(body.highlight.post_tags).toEqual(["</mark>"]);
+    expect(Object.keys(body.highlight.fields)).toEqual(
+      expect.arrayContaining(["title", "body"]),
+    );
+    // 제목은 전체 필드, 본문은 fragment로 반환
+    expect(body.highlight.fields.title).toMatchObject({
+      number_of_fragments: 0,
+    });
+  });
 });
 
 function fakeClient(hits: Array<{ _id: string; sort?: unknown[] }>): PostSearchClient {
@@ -77,6 +96,36 @@ describe("searchPostIds", () => {
     const r = await searchPostIds(client, "posts-read", { ...base, limit: 2 });
     expect(r.ids).toEqual(["p1", "p2"]);
     expect(r.nextSort).toBeNull();
+  });
+
+  it("hit의 highlight를 _id 기준 맵으로 반환", async () => {
+    const client = {
+      async search() {
+        return {
+          body: {
+            hits: {
+              hits: [
+                {
+                  _id: "p1",
+                  sort: [2, 100, "p1"],
+                  highlight: {
+                    title: ["<mark>선거</mark> 연령 하향"],
+                    body: ["…<mark>선거</mark>일 유급휴일…"],
+                  },
+                },
+                { _id: "p2", sort: [1, 90, "p2"] },
+              ],
+            },
+          },
+        };
+      },
+    } as unknown as PostSearchClient;
+    const r = await searchPostIds(client, "posts-read", { ...base, limit: 2 });
+    expect(r.highlights.p1).toEqual({
+      title: ["<mark>선거</mark> 연령 하향"],
+      body: ["…<mark>선거</mark>일 유급휴일…"],
+    });
+    expect(r.highlights.p2).toBeUndefined();
   });
 
   it("limit+1 hit면 다음 페이지 cursor는 limit번째 hit의 sort", async () => {

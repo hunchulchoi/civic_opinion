@@ -68,7 +68,10 @@ export async function GET(req: NextRequest) {
       parsed.data.ageBand,
     );
     return Response.json({
-      items,
+      items: items.map((i) => ({
+        ...i,
+        highlight: result.highlights[i.id] ?? null,
+      })),
       nextCursor: result.nextSort
         ? encodeSearchCursor(cfg.readAlias, result.nextSort, ctx)
         : null,

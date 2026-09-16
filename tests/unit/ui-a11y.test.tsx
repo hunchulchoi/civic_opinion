@@ -69,4 +69,20 @@ describe("상태 구성요소 접근성", () => {
     // 활성 필터는 hidden input으로 보존
     expect(html).toContain('name="category"');
   });
+
+  it("PostSearchForm: 자동완성 combobox 접근성 속성", () => {
+    const html = renderToStaticMarkup(
+      createElement(PostSearchForm, {
+        q: "주거",
+        resetHref: "/posts",
+      }),
+    );
+    expect(html).toContain('role="combobox"');
+    expect(html).toContain('aria-autocomplete="list"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('aria-controls="');
+    expect(html).toContain('autoComplete="off"');
+    // SSR 초기 렌더에는 suggestion listbox가 없다
+    expect(html).not.toContain('role="listbox"');
+  });
 });
