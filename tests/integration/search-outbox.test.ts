@@ -12,25 +12,35 @@ interface BulkCall {
   refresh?: boolean;
 }
 
-function fakeOs(opts: { fail?: boolean; itemErrors?: number[] } = {}) {
+function fakeOs(opts: { fail?: boolean; itemStatus?: Record<number, number> } = {}) {
   const calls: BulkCall[] = [];
   const client = {
     calls,
     async bulk(req: BulkCall) {
       calls.push(req);
       if (opts.fail) throw new Error("bulk rejected");
-      const ops = req.body.filter(
-        (o) => o.index || o.delete || o.create || o.update,
-      ).length;
-      const items = Array.from({ length: ops }, (_, i) => {
-        const failed = opts.itemErrors?.includes(i);
-        return {
-          index: failed
-            ? { status: 500, error: { reason: "boom" } }
-            : { status: 200 },
-        };
-      });
-      return { body: { errors: !!opts.itemErrors?.length, items } };
+      const items: Array<Record<string, { status: number; error?: { reason: string } }>> = [];
+      let opIdx = 0;
+      for (const line of req.body) {
+        const opName = ["index", "delete", "create", "update"].find(
+          (k) => k in line,
+        );
+        if (!opName) continue;
+        const status = opts.itemStatus?.[opIdx] ?? 200;
+        items.push({
+          [opName]:
+            status >= 400
+              ? { status, error: { reason: "boom" } }
+              : { status },
+        });
+        opIdx += 1;
+      }
+      return {
+        body: {
+          errors: items.some((i) => Object.values(i)[0].status >= 400),
+          items,
+        },
+      };
     },
   };
   return client;
@@ -156,7 +166,7 @@ runIfDb("search_outbox 트리거 + 워커 (integration)", () => {
       await client.query(
         "UPDATE posts SET status='HIDDEN' WHERE id='00000000-0000-4000-8000-000000000102'",
       );
-      const os = fakeOs({ itemErrors: [0] });
+      const os = fakeOs({ itemStatus: { 0: 500 } });
       await client.query("BEGIN");
       const done = await processOutboxBatch(client, os as never, "posts-write", 10);
       await client.query("COMMIT");
@@ -174,6 +184,61 @@ runIfDb("search_outbox 트리거 + 워커 (integration)", () => {
         "SELECT attempts, processed_at FROM search_outbox ORDER BY id",
       );
       expect(pending.rows.some((r) => r.processed_at === null)).toBe(true);
+    });
+  });
+
+  it("워커: 지연된 DELETE 이벤트도 현재 PUBLISHED면 index로 반영(순서 역전 방지)", async () => {
+    await freshDb(async (client) => {
+      await client.query(NEW_POST, ["재게시된 글", "본문 내용입니다", "PUBLISHED"]);
+      // 과거 DELETE 이벤트만 남은 상태를 시뮬레이션
+      await client.query("DELETE FROM search_outbox");
+      await client.query(
+        `INSERT INTO search_outbox(entity_type, entity_id, action)
+         VALUES ('post', '00000000-0000-4000-8000-000000000101', 'DELETE')`,
+      );
+      const os = fakeOs();
+      await client.query("BEGIN");
+      await processOutboxBatch(client, os as never, "posts-write", 10);
+      await client.query("COMMIT");
+      const ops = os.calls[0].body;
+      expect(ops[0]).toEqual({
+        index: { _id: "00000000-0000-4000-8000-000000000101" },
+      });
+      expect(ops[1]).toMatchObject({ title: "재게시된 글" });
+    });
+  });
+
+  it("워커: 없는 문서 delete 404는 멱등 성공", async () => {
+    await freshDb(async (client) => {
+      await client.query(NEW_POST, ["제목", "본문 내용입니다", "PUBLISHED"]);
+      await client.query(
+        "UPDATE posts SET status='HIDDEN' WHERE id='00000000-0000-4000-8000-000000000101'",
+      );
+      const os = fakeOs({ itemStatus: { 0: 404 } });
+      await client.query("BEGIN");
+      const done = await processOutboxBatch(client, os as never, "posts-write", 10);
+      await client.query("COMMIT");
+      expect(done.failed).toBe(0);
+      expect(done.succeeded).toBeGreaterThanOrEqual(1);
+    });
+  });
+
+  it("워커: 최대 재시도 초과 시 dead-letter로 큐에서 제거", async () => {
+    await freshDb(async (client) => {
+      await client.query(NEW_POST, ["제목", "본문 내용입니다", "PUBLISHED"]);
+      await client.query(
+        "UPDATE search_outbox SET attempts = 9 WHERE entity_id='00000000-0000-4000-8000-000000000101'",
+      );
+      const os = fakeOs({ fail: true });
+      await client.query("BEGIN");
+      const done = await processOutboxBatch(client, os as never, "posts-write", 10);
+      await client.query("COMMIT");
+      expect(done.failed).toBe(1);
+      const row = await client.query(
+        "SELECT attempts, processed_at FROM search_outbox LIMIT 1",
+      );
+      expect(row.rows[0].attempts).toBe(10);
+      expect(row.rows[0].processed_at).not.toBeNull();
     });
   });
 });

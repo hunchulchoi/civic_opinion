@@ -50,7 +50,9 @@ function errorText(err: unknown): string {
 
 /**
  * 호출자가 트랜잭션을 보유해야 한다(FOR UPDATE SKIP LOCKED).
- * 같은 엔티티의 연속 이벤트는 최종 상태 하나로 압축한다.
+ * 같은 엔티티의 연속 이벤트는 하나로 압축하고, 반영할 동작은
+ * 이벤트가 아니라 처리 시점의 DB 상태로 결정한다.
+ * (지연된 DELETE가 재게시된 문서를 지우는 순서 역전을 방지)
  */
 export async function processOutboxBatch(
   db: Queryable,
@@ -76,29 +78,23 @@ export async function processOutboxBatch(
     byEntity.set(e.entity_id, list);
   }
 
-  const upsertIds = [...byEntity.entries()]
-    .filter(([, es]) => es[es.length - 1].action === "UPSERT")
-    .map(([id]) => id);
-
+  const entityIds = [...byEntity.keys()];
   const docs = new Map<string, PostDocRow>();
-  if (upsertIds.length) {
-    const r = await db.query<PostDocRow>(
-      `SELECT p.id, p.title, p.body, p.status,
-              c.slug AS category_slug, p.created_at, p.updated_at
-         FROM posts p
-         JOIN categories c ON c.id = p.category_id
-        WHERE p.id = ANY($1::uuid[])`,
-      [upsertIds],
-    );
-    for (const row of r.rows) docs.set(row.id, row);
-  }
+  const r = await db.query<PostDocRow>(
+    `SELECT p.id, p.title, p.body, p.status,
+            c.slug AS category_slug, p.created_at, p.updated_at
+       FROM posts p
+       JOIN categories c ON c.id = p.category_id
+      WHERE p.id = ANY($1::uuid[])`,
+    [entityIds],
+  );
+  for (const row of r.rows) docs.set(row.id, row);
 
   const ops: unknown[] = [];
   const opEntities: string[] = [];
-  for (const [entityId, es] of byEntity) {
-    const last = es[es.length - 1];
+  for (const [entityId] of byEntity) {
     const doc = docs.get(entityId);
-    if (last.action === "DELETE" || !doc || doc.status !== "PUBLISHED") {
+    if (!doc || doc.status !== "PUBLISHED") {
       ops.push({ delete: { _id: entityId } });
     } else {
       ops.push({ index: { _id: entityId } });
@@ -118,7 +114,7 @@ export async function processOutboxBatch(
   let ok: boolean[];
   let itemErrors: (string | null)[];
   try {
-    const res = await os.bulk({ index, body: ops, refresh: true });
+    const res = await os.bulk({ index, body: ops });
     const items = res.body?.items ?? [];
     ok = opEntities.map((_, i) => {
       const item = items[i];

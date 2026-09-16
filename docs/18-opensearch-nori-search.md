@@ -46,11 +46,13 @@
 OpenSearch와 플러그인 버전은 정확히 일치시킨다.
 
 ```dockerfile
-FROM opensearchproject/opensearch:2.19.3
+FROM opensearchproject/opensearch:2.18.0
 
 RUN /usr/share/opensearch/bin/opensearch-plugin \
     install --batch analysis-nori
 ```
+
+(운영 클러스터는 opensearch 2.18.0 + analysis-nori 2.18.0으로 확인됨)
 
 개발 환경은 single-node로 시작할 수 있지만 운영 환경에서는 JVM heap, 디스크 watermark, snapshot 저장소와 보안 플러그인 설정을 별도로 확정한다.
 
@@ -159,7 +161,9 @@ SEARCH_WORKER_BATCH_SIZE=100
 - 최신순은 `created_at`, `post_id` 순으로 정렬한다.
 - `q`와 `sort=popular` 조합은 투표 수가 인덱스에 없으므로 400으로 거부한다. `q` 없는 `sort=relevance`는 `latest`로 해석한다.
 - 다음 페이지는 마지막 hit의 `sort` 배열을 `search_after`에 전달한다.
-- cursor는 정렬값과 인덱스 alias를 담아 Base64 URL 형식으로 인코딩한다. alias가 바뀐 cursor는 `INVALID_CURSOR`로 거부한다.
+- cursor는 `{v: 읽기 alias, s: sort 배열, x: 컨텍스트 해시}`를 Base64 URL로 인코딩하고 HMAC-SHA256 서명을 붙인다(`body.sig` 형태). 컨텍스트 해시는 `q|category|sort`의 SHA-256 앞 16자로, 다른 검색 조건의 cursor 재사용과 payload 위변조를 `INVALID_CURSOR`로 거부한다. 서명 키는 `SEARCH_CURSOR_SECRET` → `SESSION_SECRET` 순으로 참조한다.
+- `ageBand`는 인덱스에 없어 hydration 단계에서 사후 필터한다. 검색+연령대 조합은 페이지당 건수가 줄 수 있는 알려진 제한이다.
+- hydration에서 페이지 전체가 탈락해도 OpenSearch에 후속 hit이 있으면 `items: []`와 `nextCursor`를 함께 반환한다. UI는 "이 페이지에는 표시할 결과가 없습니다" 안내와 다음 페이지 버튼을 노출한다.
 
 ## 6. PostgreSQL 결합
 
@@ -200,14 +204,14 @@ CREATE INDEX idx_search_outbox_pending
   WHERE processed_at IS NULL;
 ```
 
-게시글 INSERT/UPDATE와 outbox 기록의 원자성은 DB 트리거 `posts_search_outbox()`(migration 0008)가 보장한다. 애플리케이션 경로뿐 아니라 운영 SQL로 `status`를 바꾸는 경우도 트리거가 잡아낸다. PUBLISHED 삽입·변경은 UPSERT, PUBLISHED→비공개 전환은 DELETE 이벤트가 기록된다.
+게시글 INSERT/UPDATE/DELETE와 outbox 기록의 원자성은 DB 트리거 `posts_search_outbox()`(migration 0008)가 보장한다. 애플리케이션 경로뿐 아니라 운영 SQL로 `status`를 바꾸거나 행을 삭제하는 경우도 트리거가 잡아낸다. PUBLISHED 삽입·변경은 UPSERT, PUBLISHED→비공개 전환과 행 삭제는 DELETE 이벤트가 기록된다.
 
 운영 방식:
 
-1. 게시글 INSERT/UPDATE와 outbox INSERT를 같은 DB 트랜잭션(트리거)에서 처리한다.
+1. 게시글 INSERT/UPDATE/DELETE와 outbox INSERT를 같은 DB 트랜잭션(트리거)에서 처리한다.
 2. 워커는 `FOR UPDATE SKIP LOCKED`로 처리할 이벤트를 선점한다.
-3. 같은 엔티티의 연속 이벤트는 최종 상태 하나로 압축한다. UPSERT 예정이던 글이 배치 시점에 비공개면 DELETE로 전환한다.
-4. OpenSearch Bulk API로 UPSERT/DELETE를 반영한다. 존재하지 않는 문서의 delete 404는 멱등 성공으로 처리한다.
+3. 같은 엔티티의 연속 이벤트는 하나로 압축하고, 반영 동작은 이벤트가 아니라 **처리 시점의 DB 상태**로 결정한다. 지연된 DELETE 이벤트가 재게시된 문서를 지우는 순서 역전을 방지한다.
+4. OpenSearch Bulk API로 UPSERT/DELETE를 반영한다. 존재하지 않는 문서의 delete 404는 멱등 성공으로 처리한다. `refresh`는 강제하지 않는다(near-realtime).
 5. 성공하면 `processed_at`, 실패하면 `attempts`, `last_error`, `available_at`(지수 백오프, 최대 300초)을 갱신한다.
 6. 최대 재시도(10회) 초과 시 `processed_at`을 기록해 큐에서 제거하고 `search_outbox_dead` 오류 로그를 남긴다.
 7. 게시글이 `HIDDEN` 또는 `DELETED`로 바뀌면 DELETE 이벤트를 기록한다.
@@ -226,7 +230,7 @@ Next.js 서버 프로세스 내부의 무한 루프로 워커를 실행하지 �
 | `app/api/posts/route.ts` | `q` 유무에 따른 검색/일반 목록 분기 |
 | `app/posts/page.tsx` | 검색창·URL 복원·오류·빈 결과 UI |
 | `migrations/0008_search_outbox.sql` | outbox 테이블 + posts 트리거 |
-| `scripts/search-index.ts` | 인덱스 생성·alias·전체 backfill·건수 대조 |
+| `scripts/search-index.ts` | 인덱스 생성·alias 원자 전환·전체 backfill·건수 대조 |
 | `scripts/search-worker.ts` | outbox 소비 루프(compose `search-worker` 서비스) |
 
 Node.js 클라이언트는 `@opensearch-project/opensearch`를 사용하며 브라우저 코드에서 import하지 않는다.

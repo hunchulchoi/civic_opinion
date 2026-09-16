@@ -149,6 +149,20 @@ runIfDb("GET /api/posts?q= 검색 (integration, OS mock)", () => {
     });
   });
 
+  it("페이지 전량 hydration 탈락이어도 후속 페이지가 있으면 nextCursor 유지", async () => {
+    await freshDb(async () => {
+      osState.hits = [
+        { _id: P5, sort: [9, 1, P5] },
+        { _id: "00000000-0000-4000-8000-999999999999", sort: [8, 2, "x"] },
+        { _id: P3, sort: [7, 3, P3] },
+      ];
+      const { status, body } = await listJson("q=의견&limit=2");
+      expect(status).toBe(200);
+      expect(body.items).toEqual([]);
+      expect(body.nextCursor).toBeTruthy();
+    });
+  });
+
   it("cursor 위변조·형식 오류 → 400 INVALID_CURSOR", async () => {
     await freshDb(async () => {
       expect((await listJson("q=의견&cursor=%%%")).status).toBe(400);
@@ -158,6 +172,18 @@ runIfDb("GET /api/posts?q= 검색 (integration, OS mock)", () => {
       const offset = Buffer.from(JSON.stringify({ o: 20 })).toString("base64url");
       const res2 = await listJson(`q=의견&cursor=${offset}`);
       expect(res2.status).toBe(400);
+      // 다른 검색 컨텍스트의 정상 cursor도 재사용 불가
+      osState.hits = [
+        { _id: P3, sort: [7, 3, P3] },
+        { _id: P1, sort: [6, 2, P1] },
+        { _id: P2, sort: [5, 1, P2] },
+      ];
+      const p1 = await listJson("q=의견&limit=2");
+      const res3 = await listJson(
+        `q=다른검색&cursor=${encodeURIComponent(p1.body.nextCursor)}`,
+      );
+      expect(res3.status).toBe(400);
+      expect(res3.body.error).toBe("INVALID_CURSOR");
     });
   });
 

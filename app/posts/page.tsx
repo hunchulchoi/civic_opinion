@@ -18,6 +18,7 @@ import {
   effectiveSort,
 } from "@/server/validation/list";
 import { EmptyState, ErrorState } from "@/components/ui";
+import { PostSearchForm } from "@/components/PostSearchForm";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,14 @@ export default async function PostsPage({
 
   const parsed = listPostsSchema.safeParse(flat);
   if (!parsed.success) {
-    return <ErrorState title="잘못된 목록 조건입니다" />;
+    const qOnly =
+      parsed.error.issues.length > 0 &&
+      parsed.error.issues.every((i) => i.path[0] === "q");
+    return (
+      <ErrorState
+        title={qOnly ? "검색어는 2자 이상 100자 이하로 입력해 주세요" : "잘못된 목록 조건입니다"}
+      />
+    );
   }
   const { category, ageBand, q } = parsed.data;
   const sort = effectiveSort(parsed.data);
@@ -52,28 +60,29 @@ export default async function PostsPage({
 
   if (q) {
     const cfg = searchConfig();
+    const ctx = {
+      q,
+      category,
+      sort: sort === "latest" ? ("latest" as const) : ("relevance" as const),
+    };
     const searchAfter = parsed.data.cursor
-      ? decodeSearchCursor(parsed.data.cursor, cfg.readAlias)
+      ? decodeSearchCursor(parsed.data.cursor, cfg.readAlias, ctx)
       : undefined;
     if (parsed.data.cursor && !searchAfter) {
       return <ErrorState title="잘못된 페이지 커서입니다" />;
     }
+    let result: Awaited<ReturnType<typeof searchPostIds>> | null = null;
     try {
-      const [result, cats] = await Promise.all([
+      [result, categories] = await Promise.all([
         searchPostIds(getSearchClient(), cfg.readAlias, {
           q,
           category,
-          sort: sort === "latest" ? "latest" : "relevance",
+          sort: ctx.sort,
           limit: parsed.data.limit,
           searchAfter: searchAfter ?? undefined,
         }),
         listCategories({ query }),
       ]);
-      categories = cats;
-      items = await hydratePostsByIds({ query }, result.ids, ageBand);
-      nextCursor = result.nextSort
-        ? encodeSearchCursor(cfg.readAlias, result.nextSort)
-        : null;
     } catch (err) {
       logEvent("error", "search_unavailable", {
         path: "posts.page",
@@ -81,6 +90,13 @@ export default async function PostsPage({
       });
       searchFailed = true;
       categories = await listCategories({ query }).catch(() => []);
+    }
+    if (result) {
+      // PostgreSQL hydration은 검색 실패와 구분해 그대로 전파한다.
+      items = await hydratePostsByIds({ query }, result.ids, ageBand);
+      nextCursor = result.nextSort
+        ? encodeSearchCursor(cfg.readAlias, result.nextSort, ctx)
+        : null;
     }
   } else {
     const offset = decodeCursor(parsed.data.cursor);
@@ -139,34 +155,12 @@ export default async function PostsPage({
       {/* Filter and Sort Bar */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-sm space-y-4">
         {/* Search */}
-        <form action="/posts" method="get" className="flex gap-2" role="search">
-          {category ? <input type="hidden" name="category" value={category} /> : null}
-          {ageBand ? <input type="hidden" name="ageBand" value={ageBand} /> : null}
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder="제목·본문 검색 (2자 이상)"
-            aria-label="의견 검색"
-            minLength={2}
-            maxLength={100}
-            className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
-          />
-          <button
-            type="submit"
-            className="shrink-0 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700 active:scale-[0.98] transition-all"
-          >
-            검색
-          </button>
-          {q ? (
-            <Link
-              href={qs({ q: undefined, cursor: undefined, sort: undefined })}
-              className="shrink-0 inline-flex items-center rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-500 hover:bg-slate-50"
-            >
-              초기화
-            </Link>
-          ) : null}
-        </form>
+        <PostSearchForm
+          q={q}
+          category={category}
+          ageBand={ageBand}
+          resetHref={qs({ q: undefined, cursor: undefined, sort: undefined })}
+        />
 
         {/* Categories */}
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="카테고리 필터">
@@ -258,14 +252,16 @@ export default async function PostsPage({
           />
         </div>
       ) : items.length === 0 ? (
-        <div className="mt-8">
+        <div className="mt-8 space-y-4">
           <EmptyState
             title={
               q ? `"${q}" 검색 결과가 없습니다` : "조건에 맞는 의견이 없습니다"
             }
             hint={
               q
-                ? "다른 검색어를 입력하거나 필터를 바꿔 보세요."
+                ? nextCursor
+                  ? "이 페이지에는 표시할 결과가 없습니다. 다음 페이지에서 이어집니다."
+                  : "다른 검색어를 입력하거나 필터를 바꿔 보세요."
                 : "필터를 바꾸거나 첫 의견을 작성해 보세요."
             }
           />

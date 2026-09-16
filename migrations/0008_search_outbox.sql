@@ -15,11 +15,15 @@ CREATE INDEX idx_search_outbox_pending
   ON search_outbox(available_at, id)
   WHERE processed_at IS NULL;
 
--- 게시글 INSERT/UPDATE와 같은 트랜잭션에서 outbox 이벤트를 기록한다.
+-- 게시글 INSERT/UPDATE/DELETE와 같은 트랜잭션에서 outbox 이벤트를 기록한다.
 -- 운영 SQL로 status를 바꾸는 경우도 이 트리거가 잡아낸다.
 CREATE OR REPLACE FUNCTION posts_search_outbox() RETURNS trigger AS $$
 BEGIN
-  IF TG_OP = 'INSERT' THEN
+  IF TG_OP = 'DELETE' THEN
+    INSERT INTO search_outbox(entity_type, entity_id, action)
+    VALUES ('post', OLD.id, 'DELETE');
+    RETURN OLD;
+  ELSIF TG_OP = 'INSERT' THEN
     IF NEW.status = 'PUBLISHED' THEN
       INSERT INTO search_outbox(entity_type, entity_id, action)
       VALUES ('post', NEW.id, 'UPSERT');
@@ -40,7 +44,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trg_posts_search_outbox
-  AFTER INSERT OR UPDATE ON posts
+  AFTER INSERT OR UPDATE OR DELETE ON posts
   FOR EACH ROW EXECUTE FUNCTION posts_search_outbox();
 
 -- +migrate Down

@@ -1,18 +1,18 @@
 import { Client } from "@opensearch-project/opensearch";
 
 export function searchConfig() {
-  const base = process.env.OPENSEARCH_INDEX ?? "posts";
+  const base = process.env.OPENSEARCH_INDEX || "posts";
   return {
     node:
-      process.env.OPENSEARCH_URL ??
-      process.env.OPENSEARCH_NODE ??
+      process.env.OPENSEARCH_URL ||
+      process.env.OPENSEARCH_NODE ||
       "http://localhost:9200",
     username: process.env.OPENSEARCH_USERNAME || undefined,
     password: process.env.OPENSEARCH_PASSWORD || undefined,
     requestTimeoutMs: Number(
       process.env.OPENSEARCH_REQUEST_TIMEOUT_MS ?? 1000,
     ),
-    readAlias: process.env.OPENSEARCH_INDEX_POSTS ?? `${base}-posts-read`,
+    readAlias: process.env.OPENSEARCH_INDEX_POSTS || `${base}-posts-read`,
     writeAlias: `${base}-posts-write`,
     versionedIndex: (v: number) => `${base}-posts-v${v}`,
   };

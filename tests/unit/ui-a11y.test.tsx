@@ -8,6 +8,7 @@ import {
   SessionBanner,
 } from "@/components/ui";
 import { VoteButtons } from "@/app/posts/[postId]/VoteButtons";
+import { PostSearchForm } from "@/components/PostSearchForm";
 
 describe("상태 구성요소 접근성", () => {
   it("LoadingState role=status + aria-live", () => {
@@ -49,5 +50,23 @@ describe("상태 구성요소 접근성", () => {
     expect(html).toContain('aria-pressed="false"');
     expect(html).toContain("aria-live");
     expect(html).toContain(">3<");
+  });
+
+  it("PostSearchForm: role=search·aria-label·길이 제한·초기화 링크", () => {
+    const html = renderToStaticMarkup(
+      createElement(PostSearchForm, {
+        q: "주거",
+        category: "welfare",
+        resetHref: "/posts?category=welfare",
+      }),
+    );
+    expect(html).toContain('role="search"');
+    expect(html).toContain('aria-label="의견 검색"');
+    expect(html).toContain('type="search"');
+    expect(html).toContain('minLength="2"');
+    expect(html).toContain('maxLength="100"');
+    expect(html).toContain("초기화");
+    // 활성 필터는 hidden input으로 보존
+    expect(html).toContain('name="category"');
   });
 });

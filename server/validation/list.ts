@@ -1,3 +1,4 @@
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { AGE_BANDS } from "./profile";
 
@@ -55,24 +56,74 @@ export function decodeCursor(cursor: string | undefined): number {
   }
 }
 
+export interface SearchCursorCtx {
+  q: string;
+  category?: string;
+  sort: "relevance" | "latest";
+}
+
+function cursorSecret(): string {
+  return (
+    process.env.SEARCH_CURSOR_SECRET ??
+    process.env.SESSION_SECRET ??
+    "civic-opinion-search-cursor-v1"
+  );
+}
+
+function ctxHash(ctx: SearchCursorCtx): string {
+  return createHash("sha256")
+    .update(JSON.stringify([ctx.q, ctx.category ?? "", ctx.sort]))
+    .digest("hex")
+    .slice(0, 16);
+}
+
+function signCursor(body: string): string {
+  return createHmac("sha256", cursorSecret())
+    .update(body)
+    .digest("base64url")
+    .slice(0, 24);
+}
+
 export function encodeSearchCursor(
   index: string,
   sort: (string | number)[],
+  ctx: SearchCursorCtx,
 ): string {
-  return Buffer.from(JSON.stringify({ v: index, s: sort })).toString(
-    "base64url",
-  );
+  const body = Buffer.from(
+    JSON.stringify({ v: index, s: sort, x: ctxHash(ctx) }),
+  ).toString("base64url");
+  return `${body}.${signCursor(body)}`;
 }
 
 export function decodeSearchCursor(
   cursor: string | undefined,
   index: string,
+  ctx: SearchCursorCtx,
 ): (string | number)[] | null {
   if (!cursor) return null;
   try {
-    const parsed = JSON.parse(Buffer.from(cursor, "base64url").toString());
-    if (parsed?.v !== index || !Array.isArray(parsed?.s)) return null;
-    if (!parsed.s.every((x: unknown) => ["string", "number"].includes(typeof x))) {
+    const dot = cursor.lastIndexOf(".");
+    if (dot <= 0) return null;
+    const body = cursor.slice(0, dot);
+    const sig = cursor.slice(dot + 1);
+    const expected = signCursor(body);
+    if (
+      sig.length !== expected.length ||
+      !timingSafeEqual(Buffer.from(sig), Buffer.from(expected))
+    ) {
+      return null;
+    }
+    const parsed = JSON.parse(Buffer.from(body, "base64url").toString());
+    if (
+      parsed?.v !== index ||
+      parsed?.x !== ctxHash(ctx) ||
+      !Array.isArray(parsed?.s) ||
+      parsed.s.length < 1 ||
+      parsed.s.length > 3 ||
+      !parsed.s.every(
+        (x: unknown) => typeof x === "string" || typeof x === "number",
+      )
+    ) {
       return null;
     }
     return parsed.s;

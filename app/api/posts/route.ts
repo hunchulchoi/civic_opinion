@@ -32,8 +32,13 @@ export async function GET(req: NextRequest) {
   const { q } = parsed.data;
   if (q) {
     const cfg = searchConfig();
+    const ctx = {
+      q,
+      category: parsed.data.category,
+      sort: effectiveSort(parsed.data) === "latest" ? ("latest" as const) : ("relevance" as const),
+    };
     const searchAfter = parsed.data.cursor
-      ? decodeSearchCursor(parsed.data.cursor, cfg.readAlias)
+      ? decodeSearchCursor(parsed.data.cursor, cfg.readAlias, ctx)
       : undefined;
     if (parsed.data.cursor && !searchAfter) {
       return Response.json({ error: "INVALID_CURSOR" }, { status: 400 });
@@ -43,7 +48,7 @@ export async function GET(req: NextRequest) {
       result = await searchPostIds(getSearchClient(), cfg.readAlias, {
         q,
         category: parsed.data.category,
-        sort: effectiveSort(parsed.data) === "latest" ? "latest" : "relevance",
+        sort: ctx.sort,
         limit: parsed.data.limit,
         searchAfter: searchAfter ?? undefined,
       });
@@ -65,7 +70,7 @@ export async function GET(req: NextRequest) {
     return Response.json({
       items,
       nextCursor: result.nextSort
-        ? encodeSearchCursor(cfg.readAlias, result.nextSort)
+        ? encodeSearchCursor(cfg.readAlias, result.nextSort, ctx)
         : null,
       countedAt: new Date().toISOString(),
     });
