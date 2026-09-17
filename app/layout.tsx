@@ -88,8 +88,8 @@ export default async function RootLayout({
                 <form action="/posts" method="get" role="search" className="hidden md:block">
                   <SearchCombobox
                     placeholder="의견 검색"
-                    className="w-40 lg:w-52"
-                    inputClassName="w-full rounded-lg border border-line bg-background/60 px-3 py-1.5 text-sm text-foreground placeholder:text-muted focus:border-civic-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-civic-100 transition-all"
+                    className="w-52 lg:w-72"
+                    inputClassName="w-full rounded-lg border border-line bg-background/60 px-4 py-2 text-sm text-foreground placeholder:text-muted focus:border-civic-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-civic-100 transition-all"
                   />
                 </form>
               </div>

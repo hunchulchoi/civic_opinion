@@ -7,6 +7,7 @@ import {
 } from "@/features/aggregation/queries";
 import { AGE_BANDS } from "@/server/validation/profile";
 import { ScoreboardCharts } from "@/components/ScoreboardCharts";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 
 export const dynamic = "force-dynamic";
 
@@ -97,19 +98,19 @@ export default async function Home({
           <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] backdrop-blur">
             <p className="text-xs font-semibold text-muted">총 참여표</p>
             <p className="mt-1 text-2xl sm:text-3xl font-black text-civic-600 tabular-nums tracking-tight">
-              {totalAllVotes.toLocaleString()}
+              <AnimatedNumber value={totalAllVotes} />
             </p>
           </div>
           <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] backdrop-blur">
             <p className="text-xs font-semibold text-muted">등록 의제</p>
             <p className="mt-1 text-2xl sm:text-3xl font-black text-foreground tabular-nums tracking-tight">
-              {totalAllPosts.toLocaleString()}
+              <AnimatedNumber value={totalAllPosts} />
             </p>
           </div>
           <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] backdrop-blur">
             <p className="text-xs font-semibold text-muted">카테고리</p>
             <p className="mt-1 text-2xl sm:text-3xl font-black text-foreground tabular-nums tracking-tight">
-              {sb.categories.length}
+              <AnimatedNumber value={sb.categories.length} />
             </p>
           </div>
           <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] backdrop-blur col-span-2 md:col-span-1">
@@ -214,17 +215,18 @@ export default async function Home({
                           </svg>
                         </Link>
                         <p className="text-sm text-muted mt-1 tabular-nums break-keep">
-                          게시글 {c.postCount}개 · 참여 {c.totalCount}표
+                          게시글 {c.postCount}개 · 참여{" "}
+                          <AnimatedNumber value={c.totalCount} />표
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2 self-end sm:self-center text-xs sm:text-sm tabular-nums">
                       <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 font-bold text-blue-700 border border-blue-100">
-                        찬성 {c.agreeCount}
+                        찬성 <AnimatedNumber value={c.agreeCount} />
                       </span>
                       <span className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 font-bold text-red-700 border border-red-100">
-                        반대 {c.disagreeCount}
+                        반대 <AnimatedNumber value={c.disagreeCount} />
                       </span>
                     </div>
                   </div>
@@ -237,12 +239,18 @@ export default async function Home({
                       </div>
                       <div className="h-3 w-full overflow-hidden rounded-lg bg-line/60 p-0.5 flex gap-1">
                         <div
-                          className="h-full rounded-md bg-[#2563eb] transition-all duration-500"
-                          style={{ width: `${agreePercent}%` }}
+                          className="bar-grow h-full rounded-md bg-[#2563eb] transition-all duration-500"
+                          style={{
+                            width: `${agreePercent}%`,
+                            animationDelay: `${index * 100}ms`,
+                          }}
                         />
                         <div
-                          className="h-full rounded-md bg-[#dc2626] transition-all duration-500"
-                          style={{ width: `${disagreePercent}%` }}
+                          className="bar-grow h-full rounded-md bg-[#dc2626] transition-all duration-500"
+                          style={{
+                            width: `${disagreePercent}%`,
+                            animationDelay: `${index * 100}ms`,
+                          }}
                         />
                       </div>
                     </div>

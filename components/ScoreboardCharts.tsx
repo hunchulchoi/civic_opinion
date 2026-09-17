@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
 
 export interface ScoreboardCategory {
   slug: string;
@@ -80,6 +81,16 @@ export function ScoreboardCharts({
   ageBand,
 }: ScoreboardChartsProps) {
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setMounted(true);
+      return;
+    }
+    const t = setTimeout(() => setMounted(true), 50);
+    return () => clearTimeout(t);
+  }, []);
 
   const totalAllVotes = categories.reduce((sum, c) => sum + c.totalCount, 0);
   const maxCategoryVotes = Math.max(...categories.map((c) => c.totalCount), 1);
@@ -166,7 +177,7 @@ export function ScoreboardCharts({
                         {c.name}
                       </span>
                       <span className="text-xs text-muted tabular-nums">
-                        ({c.totalCount.toLocaleString()}표)
+                        (<AnimatedNumber value={c.totalCount} />표)
                       </span>
                     </div>
 
@@ -179,13 +190,19 @@ export function ScoreboardCharts({
 
                   <div className="h-3.5 w-full rounded-lg bg-line/60 p-0.5 flex overflow-hidden">
                     <div
-                      className="h-full rounded-l-md bg-[#2563eb] transition-all duration-500"
-                      style={{ width: `${(c.agreeCount / maxCategoryVotes) * 100}%` }}
+                      className="bar-grow h-full rounded-l-md bg-[#2563eb] transition-all duration-500"
+                      style={{
+                        width: `${(c.agreeCount / maxCategoryVotes) * 100}%`,
+                        animationDelay: `${index * 120}ms`,
+                      }}
                       title={`찬성 ${c.agreeCount}표`}
                     />
                     <div
-                      className="h-full rounded-r-md bg-[#dc2626] transition-all duration-500"
-                      style={{ width: `${(c.disagreeCount / maxCategoryVotes) * 100}%` }}
+                      className="bar-grow h-full rounded-r-md bg-[#dc2626] transition-all duration-500"
+                      style={{
+                        width: `${(c.disagreeCount / maxCategoryVotes) * 100}%`,
+                        animationDelay: `${index * 120}ms`,
+                      }}
                       title={`반대 ${c.disagreeCount}표`}
                     />
                   </div>
@@ -228,20 +245,26 @@ export function ScoreboardCharts({
                   r={radius}
                   stroke={seg.meta.color}
                   strokeWidth={activeSlug === seg.slug ? "20" : "16"}
-                  strokeDasharray={seg.strokeDasharray}
+                  strokeDasharray={
+                    mounted ? seg.strokeDasharray : `0 ${circumference}`
+                  }
                   strokeDashoffset={seg.strokeDashoffset}
                   strokeLinecap="round"
                   fill="transparent"
                   onMouseEnter={() => setActiveSlug(seg.slug)}
                   onMouseLeave={() => setActiveSlug(null)}
-                  className="transition-all duration-300 cursor-pointer"
+                  className="cursor-pointer"
+                  style={{
+                    transition:
+                      "stroke-dasharray 1s cubic-bezier(0.16,1,0.3,1), stroke-width 0.3s",
+                  }}
                 />
               ))}
             </svg>
 
             <div className="pointer-events-none absolute flex flex-col items-center justify-center text-center">
               <span className="text-3xl font-black tracking-tight tabular-nums">
-                {totalAllVotes.toLocaleString()}
+                <AnimatedNumber value={totalAllVotes} />
               </span>
               <span className="text-[11px] font-semibold text-white/55 break-keep">
                 총 투표 참여

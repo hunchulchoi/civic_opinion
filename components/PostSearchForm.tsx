@@ -22,18 +22,18 @@ export function PostSearchForm({
         defaultValue={q}
         category={category}
         className="min-w-0 flex-1"
-        inputClassName="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
+        inputClassName="w-full rounded-xl border border-slate-200 bg-slate-50 px-5 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-100"
       />
       <button
         type="submit"
-        className="shrink-0 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-slate-700 active:scale-[0.98] transition-all"
+        className="shrink-0 rounded-xl bg-slate-900 px-6 py-3.5 text-base font-bold text-white hover:bg-slate-700 active:scale-[0.98] transition-all"
       >
         검색
       </button>
       {q ? (
         <Link
           href={resetHref}
-          className="shrink-0 inline-flex items-center rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-500 hover:bg-slate-50"
+          className="shrink-0 inline-flex items-center rounded-xl border border-slate-200 px-4 py-3.5 text-sm font-semibold text-slate-500 hover:bg-slate-50"
         >
           초기화
         </Link>

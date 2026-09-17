@@ -93,8 +93,19 @@ h1, h2, h3, h4, h5, h6 {
   animation: hero-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes bar-grow {
+  from {
+    width: 0;
+  }
+}
+
+.bar-grow {
+  animation: bar-grow 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-rise {
+  .hero-rise,
+  .bar-grow {
     animation: none;
   }
 }
