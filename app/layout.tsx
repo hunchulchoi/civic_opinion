@@ -6,6 +6,7 @@ import { getSessionUserFromCookies } from "@/features/auth/session";
 import { SearchCombobox } from "@/components/SearchCombobox";
 import { getLatestManifestDay } from "@/features/aggregation/latest";
 import { query } from "@/server/db";
+import { INVIEW_BOOTSTRAP_SRC } from "@/lib/inviewBootstrap";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -42,7 +43,9 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-dvh flex flex-col text-foreground selection:bg-civic-100 selection:text-civic-700">
-        <header className="sticky top-0 z-40 border-b border-line/80 bg-white/80 backdrop-blur-xl">
+        {/* React 하이드레이션 없이도 뷰포트 진입 시 data-inview 설정 */}
+        <script src={INVIEW_BOOTSTRAP_SRC} defer />
+        <header className="sticky top-0 z-40 border-b border-line/80 bg-white/90 backdrop-blur-sm">
           <nav
             aria-label="주요 메뉴"
             className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 py-3.5"

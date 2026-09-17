@@ -95,18 +95,40 @@ h1, h2, h3, h4, h5, h6 {
 
 @keyframes bar-grow {
   from {
-    width: 0;
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 
 .bar-grow {
+  transform-origin: left center;
   animation: bar-grow 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 뷰포트 진입 전: 바·도넛 대기 (data-inview는 JS/바닐라 IO가 켬) */
+[data-inview-root]:not([data-inview]) .bar-grow {
+  animation-play-state: paused;
+}
+
+[data-inview-root]:not([data-inview]) .donut-seg {
+  stroke-dasharray: 0 427.26 !important;
+}
+
+.donut-seg {
+  transition:
+    stroke-dasharray 1s cubic-bezier(0.16, 1, 0.3, 1),
+    stroke-width 0.3s;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-rise,
   .bar-grow {
     animation: none;
+  }
+  .donut-seg {
+    transition: none;
   }
 }
 

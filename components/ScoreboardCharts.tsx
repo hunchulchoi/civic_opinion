@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { observeOnceInView } from "@/lib/observeOnceInView";
 
 export interface ScoreboardCategory {
   slug: string;
@@ -82,14 +83,13 @@ export function ScoreboardCharts({
 }: ScoreboardChartsProps) {
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
 
+  // 뷰포트 진입 시 도넛/숫자 애니메이션 시작
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setMounted(true);
-      return;
-    }
-    const t = setTimeout(() => setMounted(true), 50);
-    return () => clearTimeout(t);
+    const el = rootRef.current;
+    if (!el) return;
+    return observeOnceInView(el, () => setMounted(true), { threshold: 0 });
   }, []);
 
   const totalAllVotes = categories.reduce((sum, c) => sum + c.totalCount, 0);
@@ -101,7 +101,13 @@ export function ScoreboardCharts({
   const donutSegments = computeDonutSegments(categories, totalAllVotes, circumference);
 
   return (
-    <section aria-label="스코어보드 시각화 차트" className="space-y-8">
+    <section
+      ref={rootRef}
+      aria-label="스코어보드 시각화 차트"
+      className="space-y-8"
+      data-inview-root=""
+      data-inview={mounted ? "" : undefined}
+    >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="max-w-lg">
           <h2 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight flex items-center gap-2">
@@ -245,19 +251,13 @@ export function ScoreboardCharts({
                   r={radius}
                   stroke={seg.meta.color}
                   strokeWidth={activeSlug === seg.slug ? "20" : "16"}
-                  strokeDasharray={
-                    mounted ? seg.strokeDasharray : `0 ${circumference}`
-                  }
+                  strokeDasharray={seg.strokeDasharray}
                   strokeDashoffset={seg.strokeDashoffset}
                   strokeLinecap="round"
                   fill="transparent"
                   onMouseEnter={() => setActiveSlug(seg.slug)}
                   onMouseLeave={() => setActiveSlug(null)}
-                  className="cursor-pointer"
-                  style={{
-                    transition:
-                      "stroke-dasharray 1s cubic-bezier(0.16,1,0.3,1), stroke-width 0.3s",
-                  }}
+                  className="donut-seg cursor-pointer"
                 />
               ))}
             </svg>

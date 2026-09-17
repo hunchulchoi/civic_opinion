@@ -8,6 +8,7 @@ import {
 import { AGE_BANDS } from "@/server/validation/profile";
 import { ScoreboardCharts } from "@/components/ScoreboardCharts";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { InView } from "@/components/InView";
 
 export const dynamic = "force-dynamic";
 
@@ -95,25 +96,25 @@ export default async function Home({
           aria-label="집계 요약"
           className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 -mt-8 md:-mt-12 relative z-20"
         >
-          <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] backdrop-blur">
+          <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)]">
             <p className="text-xs font-semibold text-muted">총 참여표</p>
             <p className="mt-1 text-2xl sm:text-3xl font-black text-civic-600 tabular-nums tracking-tight">
               <AnimatedNumber value={totalAllVotes} />
             </p>
           </div>
-          <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] backdrop-blur">
+          <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)]">
             <p className="text-xs font-semibold text-muted">등록 의제</p>
             <p className="mt-1 text-2xl sm:text-3xl font-black text-foreground tabular-nums tracking-tight">
               <AnimatedNumber value={totalAllPosts} />
             </p>
           </div>
-          <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] backdrop-blur">
+          <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)]">
             <p className="text-xs font-semibold text-muted">카테고리</p>
             <p className="mt-1 text-2xl sm:text-3xl font-black text-foreground tabular-nums tracking-tight">
               <AnimatedNumber value={sb.categories.length} />
             </p>
           </div>
-          <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] backdrop-blur col-span-2 md:col-span-1">
+          <div className="rounded-2xl border border-line/80 bg-white/95 p-5 shadow-[0_12px_40px_-16px_rgba(18,28,35,0.18)] col-span-2 md:col-span-1">
             <p className="text-xs font-semibold text-muted">기준시각</p>
             <p className="mt-1 text-sm sm:text-base font-semibold text-foreground tabular-nums leading-snug">
               {new Date(sb.countedAt).toLocaleString("ko-KR")}
@@ -169,7 +170,8 @@ export default async function Home({
             </p>
           </div>
 
-          <ol className="space-y-5">
+          <InView>
+            <ol className="space-y-5">
             {sb.categories.map((c, index) => {
               const agreePercent =
                 c.totalCount > 0 ? Math.round((c.agreeCount / c.totalCount) * 100) : 50;
@@ -262,7 +264,8 @@ export default async function Home({
                 </li>
               );
             })}
-          </ol>
+            </ol>
+          </InView>
         </section>
 
         {/* CTA band */}
