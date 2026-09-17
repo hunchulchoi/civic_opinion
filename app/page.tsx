@@ -42,7 +42,7 @@ export default async function Home({
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pb-14 pt-24 sm:pb-20 sm:pt-28">
           <div className="max-w-2xl">
-            <p className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur-md border border-white/10 mb-5">
+            <p className="hero-rise inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-xs font-semibold text-white/90 backdrop-blur-md border border-white/10 mb-5">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -50,15 +50,24 @@ export default async function Home({
               실시간 집계 중
             </p>
 
-            <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.12] text-white break-keep">
+            <h1
+              className="hero-rise text-4xl md:text-6xl font-black tracking-tight leading-[1.12] text-white break-keep"
+              style={{ animationDelay: "120ms" }}
+            >
               시민이 결정하는
               <br className="hidden sm:block" /> 공공 의제 스코어보드
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-white/70 leading-relaxed max-w-xl break-keep">
+            <p
+              className="hero-rise mt-5 text-base sm:text-lg text-white/70 leading-relaxed max-w-xl break-keep"
+              style={{ animationDelay: "240ms" }}
+            >
               카카오 1인 1계정으로 확인된 표만 집계합니다. 세대별 찬반 흐름을 바로 확인하세요.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div
+              className="hero-rise mt-8 flex flex-wrap items-center gap-3"
+              style={{ animationDelay: "360ms" }}
+            >
               <a
                 href="/api/auth/kakao/start"
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FEE500] px-8 py-4 text-lg font-bold text-[#191919] shadow-[0_18px_48px_-20px_rgba(15,118,110,0.28)] hover:brightness-95 hover:scale-[1.02] active:scale-[0.98] spring"
