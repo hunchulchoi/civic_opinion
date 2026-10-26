@@ -25,3 +25,10 @@
 - 요청 제한: VOTE_RATE_LIMIT(30/분), POST_RATE_LIMIT(10/분) — 인메모리 슬라이딩 윈도.
 - 구조화 로그: server/log.ts JSON 라인(rate_limited, vote_conflict 등).
 - 상태 확인: /api/health.
+
+## 2026-10-26 Node.js 보안 패치
+
+- Dockerfile의 deps/build/run 베이스를 `node:26.12.1-alpine`으로 고정했다.
+- 같은 Node.js 메이저 안에서 보안 패치 버전을 적용하며, 패키지 잠금 파일은 유지한다.
+- 이미지 리빌드 후 실제 컨테이너의 `node --version`과 서비스 상태를 확인한다.
+- 검증: 고정 베이스의 `node --version` → `v26.12.1`; `git diff --check` 통과. 전체 앱 빌드는 배포 리빌드에서 확인한다.
